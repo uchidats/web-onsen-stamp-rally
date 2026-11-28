@@ -3,7 +3,7 @@
   "license": "Mixed: ODbL-1.0 / CDLA-Permissive-2.0 / Apache-2.0 / PDL-1.0",
   "licenseUrl": "assets/coordinate-credits.html",
   "verifiedOn": "2026-11-28",
-  "method": "111 verified facilities and 1 pending facility without coordinates (onsen-111 Kawayu public bath Yukichi from OSM node/5788214897 and onsen-112 Kotan no Yu from Overture Places 2026-11-18.0, added 2026-11-28; onsen-110 Kaikyo no Yu (Shimofuro) read from GSI seamless aerial photo tiles after street-level identification, added 2026-11-28; onsen-109 Sagiriyu (Noboribetsu) from OSM way/238814097 added 2026-11-26; onsen-108 Shimo-Oyu (Kaminoyama) from OSM node/5132386126 inside building way/1306272579 added 2026-11-25; onsen-106 Shinyu from an Overture building outline (Microsoft ML Buildings, ODbL) and onsen-107 Takinoyu read from GSI seamless aerial photo tiles, both verified 2026-11-24 after street-level identification; onsen-105 Oyu (Nozawa Onsen) from OSM node/1074587418 added 2026-11-24; onsen-104 Kitsuregawa Soutome Onsen (Sakura) from OSM way/697516991 added 2026-11-24; onsen-103 Kenichi Onsen Ryokan (Yakumo) from OSM node/4269211988 inside building way/434689351 added 2026-11-23; onsen-102 Marumigaoka Onsen Hotel (Otofuke) from unnamed OSM building way/560548485 identified by the official address point, aerial photos and the Japan Real Onsen Association bath layout, added 2026-11-22; onsen-101 Sunoko no Yu Kawaraya (Zao) from OSM way/855381867 added 2026-11-22; onsen-098 Daiichi Takimotokan from OSM way/238811172, onsen-099 Toyotomi Town Fureai Center from OSM way/571733394 and onsen-100 Roma no Izumi from OSM way/545316603 added 2026-11-21; onsen-095 Kagai Onsen Ichiyokan from OSM way/683097216, onsen-096 Shibu Tatsunokan from OSM way/1218652392 and onsen-097 Niitsu Onsen from OSM node/5323165721 added 2026-11-20; onsen-094 Kakehashi Onsen Ryokan from OSM node/1674228880 added 2026-11-15; onsen-093 Aoni Onsen from OSM way/736900231 added 2026-11-08; onsen-092 Yado Miyama (Kawatabi) from Overture Places / meta added 2026-11-08; onsen-091 Kouyoukan (Shichimi) registered 2026-11-08 with latitude/longitude null; no open-licensed building-level source found; onsen-089 Tabakoya from OSM node/5471132725 and onsen-090 Daikokuya (Sandogoya) from OSM node/5471132726 added 2026-11-08; onsen-087 Iwanoyu from Overture Places / meta and onsen-088 Awanoyu from OSM node/1742303844 added 2026-11-08; onsen-086 Kuroyu Onsen from OSM way/457387981 added 2026-11-08; onsen-085 Kawashima Ryokan from OSM way/577709929 added 2026-11-08; onsen-084 Kurikoma Sanso from OSM node/5094654423 added 2026-11-08; onsen-083 Matsushirosou from OSM node/10713333985 added 2026-11-08; onsen-082 New Onsenkaku Hotel from OSM way/577709936 added 2026-11-08; onsen-081 Tohoku Onsen from OSM way/695770388 added 2026-11-08; onsen-080 Takigawaya from Overture Places / meta added 2026-11-08; onsen-079 Ryounkaku from OSM way/889237285 added 2026-11-08; onsen-078 Renge Onsen Lodge from OSM node/4424692395 added 2026-11-07; onsen-076 Tokaikan from OSM way/190835270 and onsen-077 K's House Ito Onsen from OSM node/1131014120 added 2026-11-06; onsen-074 Shohakukan and onsen-075 Ryokan Koito added 2026-11-05 from Overture Places / meta; onsen-071 Yumotokan from OSM node/5491225152, onsen-072 Yamanoie from Overture Places / meta and onsen-073 Kannon Onsen from OSM way/659518585 added 2026-11-03; onsen-070 Yamamotokan added 2026-11-03 from OSM way/948490088; onsen-069 Shiranekan added 2026-11-02 and onsen-068 Furoukaku added 2026-10-22, both from Overture Places / meta; earlier records are unchanged). Before this final addition, 66 facility records and national marker positions were retained unchanged. Ishizuka Ryokan was identified with official/tourism materials and user-confirmed current location; its published representative point is computed solely from OSM way/292873196 vertices. The incorrect Overture record remains rejected. No Google Maps coordinates extracted or stored.",
+  "method": "113 verified facilities and 1 pending facility without coordinates (onsen-113 Yusaya and onsen-114 Naruko Takinoyu from OSM node/2290110892 and node/2290111025, added 2026-11-28; onsen-111 Kawayu public bath Yukichi from OSM node/5788214897 and onsen-112 Kotan no Yu from Overture Places 2026-11-18.0, added 2026-11-28; onsen-110 Kaikyo no Yu (Shimofuro) read from GSI seamless aerial photo tiles after street-level identification, added 2026-11-28; onsen-109 Sagiriyu (Noboribetsu) from OSM way/238814097 added 2026-11-26; onsen-108 Shimo-Oyu (Kaminoyama) from OSM node/5132386126 inside building way/1306272579 added 2026-11-25; onsen-106 Shinyu from an Overture building outline (Microsoft ML Buildings, ODbL) and onsen-107 Takinoyu read from GSI seamless aerial photo tiles, both verified 2026-11-24 after street-level identification; onsen-105 Oyu (Nozawa Onsen) from OSM node/1074587418 added 2026-11-24; onsen-104 Kitsuregawa Soutome Onsen (Sakura) from OSM way/697516991 added 2026-11-24; onsen-103 Kenichi Onsen Ryokan (Yakumo) from OSM node/4269211988 inside building way/434689351 added 2026-11-23; onsen-102 Marumigaoka Onsen Hotel (Otofuke) from unnamed OSM building way/560548485 identified by the official address point, aerial photos and the Japan Real Onsen Association bath layout, added 2026-11-22; onsen-101 Sunoko no Yu Kawaraya (Zao) from OSM way/855381867 added 2026-11-22; onsen-098 Daiichi Takimotokan from OSM way/238811172, onsen-099 Toyotomi Town Fureai Center from OSM way/571733394 and onsen-100 Roma no Izumi from OSM way/545316603 added 2026-11-21; onsen-095 Kagai Onsen Ichiyokan from OSM way/683097216, onsen-096 Shibu Tatsunokan from OSM way/1218652392 and onsen-097 Niitsu Onsen from OSM node/5323165721 added 2026-11-20; onsen-094 Kakehashi Onsen Ryokan from OSM node/1674228880 added 2026-11-15; onsen-093 Aoni Onsen from OSM way/736900231 added 2026-11-08; onsen-092 Yado Miyama (Kawatabi) from Overture Places / meta added 2026-11-08; onsen-091 Kouyoukan (Shichimi) registered 2026-11-08 with latitude/longitude null; no open-licensed building-level source found; onsen-089 Tabakoya from OSM node/5471132725 and onsen-090 Daikokuya (Sandogoya) from OSM node/5471132726 added 2026-11-08; onsen-087 Iwanoyu from Overture Places / meta and onsen-088 Awanoyu from OSM node/1742303844 added 2026-11-08; onsen-086 Kuroyu Onsen from OSM way/457387981 added 2026-11-08; onsen-085 Kawashima Ryokan from OSM way/577709929 added 2026-11-08; onsen-084 Kurikoma Sanso from OSM node/5094654423 added 2026-11-08; onsen-083 Matsushirosou from OSM node/10713333985 added 2026-11-08; onsen-082 New Onsenkaku Hotel from OSM way/577709936 added 2026-11-08; onsen-081 Tohoku Onsen from OSM way/695770388 added 2026-11-08; onsen-080 Takigawaya from Overture Places / meta added 2026-11-08; onsen-079 Ryounkaku from OSM way/889237285 added 2026-11-08; onsen-078 Renge Onsen Lodge from OSM node/4424692395 added 2026-11-07; onsen-076 Tokaikan from OSM way/190835270 and onsen-077 K's House Ito Onsen from OSM node/1131014120 added 2026-11-06; onsen-074 Shohakukan and onsen-075 Ryokan Koito added 2026-11-05 from Overture Places / meta; onsen-071 Yumotokan from OSM node/5491225152, onsen-072 Yamanoie from Overture Places / meta and onsen-073 Kannon Onsen from OSM way/659518585 added 2026-11-03; onsen-070 Yamamotokan added 2026-11-03 from OSM way/948490088; onsen-069 Shiranekan added 2026-11-02 and onsen-068 Furoukaku added 2026-10-22, both from Overture Places / meta; earlier records are unchanged). Before this final addition, 66 facility records and national marker positions were retained unchanged. Ishizuka Ryokan was identified with official/tourism materials and user-confirmed current location; its published representative point is computed solely from OSM way/292873196 vertices. The incorrect Overture record remains rejected. No Google Maps coordinates extracted or stored.",
   "rows": [
     {
       "id": "onsen-001",
@@ -7578,6 +7578,85 @@
       "sourceWebsites": [
         "http://www.masyuko.or.jp/pc/onsen/cotan.html"
       ]
+    },
+    {
+      "id": "onsen-113",
+      "facility": "元祖うなぎ湯の宿 ゆさや",
+      "prefecture": "宮城県",
+      "latitude": 38.74169,
+      "longitude": 140.717734,
+      "coordinateSource": "https://www.openstreetmap.org/node/2290110892",
+      "coordinateVerified": true,
+      "osmName": "旅籠 ゆさや",
+      "osmAddress": "",
+      "osmFeatureType": "tourism/hotel",
+      "addressReference": "https://www.yusaya.co.jp/",
+      "note": "OSMの宿泊施設POI node/2290110892(name=旅籠 ゆさや)。OSMの建物 way/1173871432(17頂点)の内側。Overture Places 2026-11-18.0の「元祖うなぎ湯の宿ゆさや」(所在地「鳴子温泉字湯元84」、電話+81229832565はいずれも公式と一致)は約13m西で、同じ建物の内側。地理院シームレス空中写真で、この建物の形と赤系の屋根を確認し、東隣の小さな建物(OSM way/1173871433)が滝の湯で、公式の「お隣の共同浴場『滝の湯』」と一致する。貸切露天風呂「茜の湯」(Overtureのレコードは約80m北東の山側)は本館から離れているため使わない。Google座標は不使用。",
+      "coordinateCheckedAt": "2026-11-28",
+      "onsen": "鳴子温泉",
+      "previousLatitude": null,
+      "previousLongitude": null,
+      "address": "宮城県大崎市鳴子温泉湯元84",
+      "auditResult": "新規追加",
+      "coordinateLicense": "ODbL-1.0",
+      "sourceId": "node/2290110892",
+      "sourceName": "OpenStreetMap",
+      "sourceFacilityName": "旅籠 ゆさや",
+      "identityReferences": [
+        "https://www.yusaya.co.jp/",
+        "https://www.yusaya.co.jp/2026/05/10/%e3%80%90%e8%8c%9c%e3%81%ae%e6%b9%af-%e3%81%94%e5%88%a9%e7%94%a8%e3%81%ab%e9%96%a2%e3%81%99%e3%82%8b%e3%81%8a%e7%9f%a5%e3%82%89%e3%81%9b%e3%80%91/"
+      ],
+      "googleReference": "https://www.google.com/maps/search/?api=1&query=%E5%85%83%E7%A5%96%E3%81%86%E3%81%AA%E3%81%8E%E6%B9%AF%E3%81%AE%E5%AE%BF%20%E3%82%86%E3%81%95%E3%82%84%20%E5%A4%A7%E5%B4%8E%E5%B8%82",
+      "googleCoordinatesStored": false,
+      "confidence": "高",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          140.717734,
+          38.74169
+        ]
+      },
+      "geometryCheck": "施設POI(OSMの建物の内側。空中写真で建物を確認)"
+    },
+    {
+      "id": "onsen-114",
+      "facility": "滝の湯",
+      "prefecture": "宮城県",
+      "latitude": 38.7415436,
+      "longitude": 140.7178562,
+      "coordinateSource": "https://www.openstreetmap.org/node/2290111025",
+      "coordinateVerified": true,
+      "osmName": "滝の湯",
+      "osmAddress": "",
+      "osmFeatureType": "amenity/public_bath",
+      "addressReference": "https://www.city.osaki.miyagi.jp/kanko/atatamaru/1/5543.html",
+      "note": "OSMの公衆浴場POI node/2290111025(name=滝の湯)。OSMの建物 way/1173871433(5頂点)の内側。Overture Places 2026-11-18.0の「滝の湯」(所在地「鳴子温泉湯元47-1」は大崎市の所在地「字湯元47番地1」と一致)は約6m北で、同じ建物の内側。地理院シームレス空中写真で、ゆさやの建物の東隣の小さな建物を確認。OSMの営業時間(22:00まで)・電話は公式の現在の案内と異なるが座標には影響しない。Google座標は不使用。",
+      "coordinateCheckedAt": "2026-11-28",
+      "onsen": "鳴子温泉",
+      "previousLatitude": null,
+      "previousLongitude": null,
+      "address": "宮城県大崎市鳴子温泉字湯元47番地1",
+      "auditResult": "新規追加",
+      "coordinateLicense": "ODbL-1.0",
+      "sourceId": "node/2290111025",
+      "sourceName": "OpenStreetMap",
+      "sourceFacilityName": "滝の湯",
+      "identityReferences": [
+        "https://narukoonsenkyo.web.fc2.com/takinoyu/index.html",
+        "https://www.city.osaki.miyagi.jp/kanko/atatamaru/1/5543.html",
+        "https://www.naruko.gr.jp/%e5%85%b1%e5%90%8c%e6%b5%b4%e5%a0%b4/"
+      ],
+      "googleReference": "https://www.google.com/maps/search/?api=1&query=%E6%BB%9D%E3%81%AE%E6%B9%AF%20%E9%B3%B4%E5%AD%90%E6%B8%A9%E6%B3%89%20%E5%A4%A7%E5%B4%8E%E5%B8%82",
+      "googleCoordinatesStored": false,
+      "confidence": "高",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          140.7178562,
+          38.7415436
+        ]
+      },
+      "geometryCheck": "施設POI(OSMの建物の内側。空中写真で建物を確認)"
     }
   ],
   "coordinateSystem": "WGS84 (EPSG:4326), decimal degrees; GeoJSON order is [longitude, latitude], Leaflet is [latitude, longitude]"

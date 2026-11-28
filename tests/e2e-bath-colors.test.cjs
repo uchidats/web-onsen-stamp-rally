@@ -134,6 +134,9 @@ test('E2E: bath color dots on onsen cards and in 代表的な湯 (hover, tap, ke
       'onsen-108': ['湯の色: 無色透明（かみのやま温泉の湯）。第三者資料の記載です。'],
       // 2026-11-28 追加(風間浦村の観光ポータル「大湯（白濁）」)
       'onsen-110': ['湯の色: 乳白色（大湯系の湯）。公式の表現「白濁」。'],
+      // 2026-11-28 追加(ゆさや公式「エメラルドからカラス色」・大崎市「白濁したお湯」)
+      'onsen-113': ['緑', '黒'].map(l => `湯の色: ${l}（うなぎ湯）。天候や気温の変化で、日によってエメラルドからカラス色へ変わります。丸の並びは資料の記載順です。`),
+      'onsen-114': ['湯の色: 乳白色（施設全体）。公式の表現「白濁」。'],
       'onsen-070': ['湯の色: 無色透明（施設全体）。公式の表現「基本的には無色透明」。', '湯の色: 乳白色（若鹿の湯）。2026年11月3日の日帰り入浴時の色です。公式は基本的に無色透明で、湯ノ花が舞うと濁ることがあると説明しており、常に乳白色ではありません。現地での観察です。']
     };
     const TOTAL_DOTS = Object.values(TIPS).reduce((n, a) => n + a.length, 0);
@@ -286,9 +289,10 @@ test('E2E: bath color dots on onsen cards and in 代表的な湯 (hover, tap, ke
       'onsen-089': { '岩風呂': 1 },
       'onsen-096': { '信玄の薬湯': 1 },
       'onsen-101': { 'すのこの湯': 1 },
-      'onsen-102': { '大浴槽（熱めの湯）': 1, '個室家族風呂': 1 }
+      'onsen-102': { '大浴槽（熱めの湯）': 1, '個室家族風呂': 1 },
+      'onsen-113': { 'うなぎ湯': 2 }
     };
-    const NO_DETAIL_DOTS = ['onsen-041', 'onsen-110', 'onsen-108', 'onsen-106', 'onsen-107', 'onsen-104', 'onsen-103', 'onsen-091', 'onsen-092', 'onsen-093', 'onsen-094', 'onsen-095', 'onsen-097', 'onsen-098', 'onsen-099', 'onsen-100', 'onsen-043', 'onsen-044', 'onsen-034', 'onsen-036', 'onsen-039', 'onsen-028', 'onsen-004', 'onsen-015', 'onsen-017', 'onsen-007', 'onsen-008', 'onsen-009', 'onsen-013', 'onsen-014', 'onsen-019', 'onsen-023', 'onsen-024', 'onsen-027', 'onsen-040', 'onsen-045', 'onsen-049', 'onsen-053', 'onsen-065', 'onsen-067'];
+    const NO_DETAIL_DOTS = ['onsen-041', 'onsen-114', 'onsen-110', 'onsen-108', 'onsen-106', 'onsen-107', 'onsen-104', 'onsen-103', 'onsen-091', 'onsen-092', 'onsen-093', 'onsen-094', 'onsen-095', 'onsen-097', 'onsen-098', 'onsen-099', 'onsen-100', 'onsen-043', 'onsen-044', 'onsen-034', 'onsen-036', 'onsen-039', 'onsen-028', 'onsen-004', 'onsen-015', 'onsen-017', 'onsen-007', 'onsen-008', 'onsen-009', 'onsen-013', 'onsen-014', 'onsen-019', 'onsen-023', 'onsen-024', 'onsen-027', 'onsen-040', 'onsen-045', 'onsen-049', 'onsen-053', 'onsen-065', 'onsen-067'];
     for (const width of [1280, 390, 320]) {
       await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 400 });
       for (const [id, want] of Object.entries(DETAIL)) {
@@ -299,7 +303,7 @@ test('E2E: bath color dots on onsen cards and in 代表的な湯 (hover, tap, ke
         for (const b of D) {
           assert.equal(b.n, want[b.name] || 0, `${id}/${b.name}@${width}`);
           if (b.n) {
-            assert.deepEqual(b.size, ['16x16']);
+            assert.deepEqual(b.size, Array(b.n).fill('16x16')); // うなぎ湯(onsen-113)は1つの湯に2色
             assert.ok(b.gap >= 6 && b.gap <= 10, `${id}/${b.name}@${width}: gap ${b.gap}px`);
             assert.ok(b.centered && b.inside, `${id}/${b.name}@${width}`);
             assert.equal(b.sibling, 'H4');

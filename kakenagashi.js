@@ -738,6 +738,30 @@ window.ONSEN_KAKENAGASHI = {
     evidence: { type: 'third_party', confidence: 'third_party_reported', note: '摩周湖観光協会の「弟子屈なび」の施設ページが「源泉かけ流し」の関連キーワードを付ける(施設の第三者資料)。浴槽はひとつだが、第三者資料のため個々の湯へは広げない' },
     dilution: { water: 'unknown', note: '公式・観光協会に加水・加温・循環ろ過・消毒の記載はない。観光協会は「温度管理は11:00〜15:00のみ」とするが、方法(加水など)は書かれていない。四条件を確認できないため規則は付けず、源生の湯は登録しない' },
     source: { url: 'https://www.masyuko.or.jp/enjoy/kotannoyu/', checkedAt: '2026-11-28' }
+  },
+  'onsen-113': {
+    scope: 'facility', baths: ['うなぎ湯', '茜の湯'],
+    evidence: { type: 'official_text', confidence: 'confirmed', note: '公式のうなぎ湯のページ「その後は源泉かけ流しで源泉の量だけで温度調整しています。(源泉率約90パーセント)」、茜の湯のページ「※源泉掛け流しでご提供させていただいております。」。宿の温泉はこの2つ(公式「三種類の温泉」の残る1つ、滝の湯は隣の別施設 onsen-114)' },
+    dilution: { water: 'for_temperature', note: 'うなぎ湯は公式の温泉の利用状態で加水「有(浴槽水の入れ替え時のみ加水)」、加温・循環・消毒処理・入浴剤は「無」。茜の湯は同じ表で加水・加温・循環・消毒処理・入浴剤とも「無」だが、本文は「限りなく加水せずに温度調整をしております」と書き、加水を全くしないとは言い切っていない。さらに2026年9月21日更新の公式のお知らせで熊の出没を受けて当面の間休止中。現在入浴できない浴槽を源生の湯として表示・集計しない方針とし、本文の表現の差も残るため、茜の湯には加水・加温の規則を付けない(未判定)。再開時に公式の表示を再確認する' },
+    source: { url: 'https://www.yusaya.co.jp/unagi-yu/', checkedAt: '2026-11-28' },
+    treatment: {
+      water: [{ status: 'yes', scope: 'baths', baths: ['うなぎ湯'], coverage: 'うなぎ湯(男女の浴槽)', scopeNote: '公式のうなぎ湯のページの温泉の利用状態の表。浴槽水の入れ替え時だけの加水でも加水ありとして扱う', quote: '加水 有 浴槽水の入れ替え時のみ加水／うなぎ湯の源泉は高温（90.2℃）のため浴槽水の入れ替えの時だけ水を加えて適温に調整しています。', url: 'https://www.yusaya.co.jp/unagi-yu/', checkedAt: '2026-11-28' }],
+      heating: [{ status: 'none', scope: 'baths', baths: ['うなぎ湯'], coverage: 'うなぎ湯(男女の浴槽)', scopeNote: '公式のうなぎ湯のページの温泉の利用状態の表', quote: '温泉の利用状態（うなぎ湯）：加温 無', url: 'https://www.yusaya.co.jp/unagi-yu/', checkedAt: '2026-11-28' }],
+      circulation: [{ status: 'none', scope: 'baths', baths: ['うなぎ湯'], coverage: 'うなぎ湯(男女の浴槽)', scopeNote: '公式のうなぎ湯のページの温泉の利用状態の表', quote: '温泉の利用状態（うなぎ湯）：循環 無', url: 'https://www.yusaya.co.jp/unagi-yu/', checkedAt: '2026-11-28' }],
+      disinfection: [{ status: 'none', scope: 'baths', baths: ['うなぎ湯'], coverage: 'うなぎ湯(男女の浴槽)', scopeNote: '公式のうなぎ湯のページの温泉の利用状態の表。レジオネラ検査は年4回(公式)', quote: '温泉の利用状態（うなぎ湯）：消毒処理 無', url: 'https://www.yusaya.co.jp/unagi-yu/', checkedAt: '2026-11-28' }]
+    }
+  },
+  'onsen-114': {
+    scope: 'facility', baths: [],
+    evidence: { type: 'third_party', confidence: 'third_party_reported', note: 'るるぶ&more.(JTBパブリッシング)の施設情報「源泉かけ流し：あり」。施設全体の第三者資料のため、第1浴槽・第2浴槽の個々の湯へは広げない。運営者(滝の湯保存会)の公式ページ・大崎市・鳴子観光・旅館案内センターの本文にかけ流しの記載は見つからない' },
+    dilution: { water: 'none', note: '隣のゆさや旅館の公式ページ(滝の湯の運営者ではない)の温泉の利用状態で、滝の湯は加水・加温・循環・消毒処理・入浴剤とも「無」。運営者の公式ページ・大崎市の資料に加水・加温・循環・消毒の記載はない。かけ流しが第三者資料で浴槽単位でもないため、源生の湯は登録しない' },
+    source: { url: 'https://rurubu.jp/andmore/spot/80003655', checkedAt: '2026-11-28' },
+    treatment: {
+      water: [{ status: 'none', scope: 'all', evidenceType: 'third_party_reported', coverage: '滝の湯の温泉', scopeNote: '隣のゆさや旅館の公式ページの施設単位の表(運営者の掲示ではない)', quote: '温泉の利用状態（滝の湯）：加水 無', url: 'https://www.yusaya.co.jp/takinoyuu/', checkedAt: '2026-11-28' }],
+      heating: [{ status: 'none', scope: 'all', evidenceType: 'third_party_reported', coverage: '滝の湯の温泉', scopeNote: '隣のゆさや旅館の公式ページの施設単位の表(運営者の掲示ではない)', quote: '温泉の利用状態（滝の湯）：加温 無', url: 'https://www.yusaya.co.jp/takinoyuu/', checkedAt: '2026-11-28' }],
+      circulation: [{ status: 'none', scope: 'all', evidenceType: 'third_party_reported', coverage: '滝の湯の温泉', scopeNote: '隣のゆさや旅館の公式ページの施設単位の表(運営者の掲示ではない)', quote: '温泉の利用状態（滝の湯）：循環 無', url: 'https://www.yusaya.co.jp/takinoyuu/', checkedAt: '2026-11-28' }],
+      disinfection: [{ status: 'none', scope: 'all', evidenceType: 'third_party_reported', coverage: '滝の湯の温泉', scopeNote: '隣のゆさや旅館の公式ページの施設単位の表(運営者の掲示ではない)', quote: '温泉の利用状態（滝の湯）：消毒処理 無', url: 'https://www.yusaya.co.jp/takinoyuu/', checkedAt: '2026-11-28' }]
+    }
   }
 };
 

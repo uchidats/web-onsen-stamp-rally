@@ -29,6 +29,7 @@ const YAMAGATA = {
   'onsen-028': '東屋', 'onsen-029': '湯守の宿三之亟', 'onsen-030': '湯宿元河原湯', 'onsen-031': '福島屋', 'onsen-032': '桝形屋', 'onsen-033': '吾妻屋', 'onsen-101': 'すのこの湯 かわらや', 'onsen-108': '下大湯共同浴場'
 };
 
+const NARUKO = { 'onsen-113': '元祖うなぎ湯の宿 ゆさや', 'onsen-114': '滝の湯' };
 const MIYAGI = {
   'onsen-024': '峩々温泉', 'onsen-026': '時音の宿 湯主一條', 'onsen-027': '旅館大沼', 'onsen-092': '山ふところの宿 みやま'
 };
@@ -60,8 +61,8 @@ const IWATE = {
 };
 
 test('feature baths: data is keyed by existing facility IDs and covers the confirmed facilities including 3 Gunma facilities', () => {
-  assert.equal(data.length, 112);
-  assert.deepEqual(Object.keys(feature).sort(), [...Object.keys(YAMAGATA), ...Object.keys(AOMORI), ...Object.keys(IWATE), ...Object.keys(AKITA), ...Object.keys(MIYAGI), ...Object.keys(FUKUSHIMA), ...Object.keys(TOCHIGI), ...Object.keys(GUNMA), ...Object.keys(NIIGATA), ...Object.keys(NAGANO), ...Object.keys(TOYAMA), ...Object.keys(YAMANASHI), ...Object.keys(SHIZUOKA), ...Object.keys(IWAKI), ...Object.keys(ITO), ...Object.keys(RENGE), ...Object.keys(TOKACHIDAKE), ...Object.keys(TOYOTOMI), ...Object.keys(SANDOGOYA), ...Object.keys(SHICHIMI), ...Object.keys(HOKKAIDO_YUCHELIN), ...Object.keys(HOKKAIDO), ...Object.keys(SHIMOFURO)].sort());
+  assert.equal(data.length, 114);
+  assert.deepEqual(Object.keys(feature).sort(), [...Object.keys(YAMAGATA), ...Object.keys(AOMORI), ...Object.keys(IWATE), ...Object.keys(AKITA), ...Object.keys(MIYAGI), ...Object.keys(FUKUSHIMA), ...Object.keys(TOCHIGI), ...Object.keys(GUNMA), ...Object.keys(NIIGATA), ...Object.keys(NAGANO), ...Object.keys(TOYAMA), ...Object.keys(YAMANASHI), ...Object.keys(SHIZUOKA), ...Object.keys(IWAKI), ...Object.keys(ITO), ...Object.keys(RENGE), ...Object.keys(TOKACHIDAKE), ...Object.keys(TOYOTOMI), ...Object.keys(SANDOGOYA), ...Object.keys(SHICHIMI), ...Object.keys(HOKKAIDO_YUCHELIN), ...Object.keys(HOKKAIDO), ...Object.keys(SHIMOFURO), ...Object.keys(NARUKO)].sort());
   for (const [id, name] of Object.entries(GUNMA)) {
     assert.equal(data.find(x => x.id === id).facility, name);
     assert.equal(data.find(x => x.id === id).prefecture, '群馬県');
@@ -652,4 +653,15 @@ test('feature baths: Yukichi and Kotan no Yu publish only the tourism-associatio
   assert.equal(feature['onsen-112'].baths[0].kind, '露天'); assert.match(k.bathing, /無料/); assert.match(k.bathing, /金曜日は清掃/); assert.match(k.bathing, /清掃日の案内が資料で異なる/);
   assert.match(y.bathing, /表記が異なる/); assert.match(y.bathing, /加水の有無）は公式資料で確認できない/);
   for (const x of [y, k]) { assert.equal(x.distanceKm, null); assert.equal(x.elevationM, null); assert.ok(!/訪問/.test(x.bathing)); }
+});
+
+test('feature baths: Naruko Yusaya and Takinoyu share the 鳴子温泉 card; Akane no Yu is marked suspended and Yusaya is stay-only', () => {
+  const y = data.find(v => v.id === 'onsen-113'), k = data.find(v => v.id === 'onsen-114');
+  for (const x of [y, k]) { assert.equal(x.onsen, '鳴子温泉'); assert.equal(x.prefecture, '宮城県'); assert.equal(x.distanceKm, null); assert.equal(x.elevationM, null); assert.ok(!/訪問/.test(x.bathing)); }
+  assert.equal(feature['onsen-113'].baths.map(b => b.name).join(','), 'うなぎ湯,茜の湯');
+  assert.ok(feature['onsen-113'].baths[1].tags.includes('休止中'));
+  assert.match(y.bathing, /^宿泊のみ/); assert.match(y.bathing, /登録有形文化財/); assert.match(y.bathing, /当面の間休止/);
+  assert.equal(feature['onsen-114'].baths.map(b => b.name).join(','), '第1浴槽,第2浴槽');
+  assert.match(k.bathing, /滝の湯保存会/); assert.match(k.bathing, /大人300円/); assert.match(k.bathing, /JAPAN 47 GO/);
+  for (const id of ['onsen-113', 'onsen-114']) assert.ok(!/円|\d+[:：]\d+|\d+時|\d+分/.test(JSON.stringify(feature[id].baths)), 'no prices or hours');
 });

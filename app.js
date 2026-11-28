@@ -67,7 +67,8 @@ const CARD_GROUPS = [
   {id:'shirahone',name:'白骨温泉',prefecture:'長野県',ids:['onsen-057','onsen-088']},
   {id:'sandogoya',name:'三斗小屋温泉',prefecture:'栃木県',ids:['onsen-089','onsen-090']},
   {id:'nozawa',name:'野沢温泉',prefecture:'長野県',ids:['onsen-056','onsen-105','onsen-106','onsen-107']},
-  {id:'noboribetsu',name:'登別温泉',prefecture:'北海道',ids:['onsen-098','onsen-109']}
+  {id:'noboribetsu',name:'登別温泉',prefecture:'北海道',ids:['onsen-098','onsen-109']},
+  {id:'naruko',name:'鳴子温泉',prefecture:'宮城県',ids:['onsen-113','onsen-114']}
 ];
 function groupedCards(list){
   const groups=new Map();

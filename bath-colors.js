@@ -643,5 +643,16 @@ window.ONSEN_BATH_COLORS = {
       evidence: { type: 'official_text', confidence: 'confirmed', note: '風間浦村の観光ポータルの海峡の湯のページ「大湯（白濁）」「新湯（透明に近い）」(源泉の系統の説明)。大湯系の湯にだけ当てる。新湯の「透明に近い」は濁りの程度の表現で色の語ではないため、色は登録しない。@nifty温泉の記事(2026年5月)は、大湯は日によってほぼ透明に近いこともあり、新湯もわずかに緑白濁した日があるとする(第三者資料)' }
     }],
     source: { url: 'https://www.yukaimura.com/kaikyonoyu.html', checkedAt: '2026-11-28' }
+  },
+  'onsen-113': {
+    colors: [
+      { color: 'green', expression: 'エメラルドからカラス色', scope: 'bath', scopeNames: ['うなぎ湯'], listed: true, evidence: { type: 'official_text', confidence: 'confirmed', note: '公式「天候や気温の変化で色がエメラルドからカラス色へと日によって変化する神秘の温泉です」「温泉の色はその日の天候、源泉の調子によって変化します」。エメラルドを緑、カラス色を黒に分類' }, change: { kind: 'seasonal', note: '天候や気温の変化で、日によってエメラルドからカラス色へ変わります' } },
+      { color: 'black', expression: 'エメラルドからカラス色', scope: 'bath', scopeNames: ['うなぎ湯'], listed: true, evidence: { type: 'official_text', confidence: 'confirmed', note: '公式「天候や気温の変化で色がエメラルドからカラス色へと日によって変化する神秘の温泉です」。エメラルドを緑、カラス色を黒に分類' }, change: { kind: 'seasonal', note: '天候や気温の変化で、日によってエメラルドからカラス色へ変わります' } }
+    ],
+    source: { url: 'https://www.yusaya.co.jp/unagi-yu/', checkedAt: '2026-11-28' }
+  },
+  'onsen-114': {
+    colors: [{ color: 'milky_white', expression: '白濁', scope: 'facility', evidence: { type: 'official_text', confidence: 'confirmed', note: '大崎市の観光情報「白濁したお湯と板張りの浴槽」(自治体の文章)。運営者の公式ページに色の記載はない。第1浴槽・第2浴槽の個々の湯へは広げない' } }],
+    source: { url: 'https://www.city.osaki.miyagi.jp/kanko/atatamaru/1/5543.html', checkedAt: '2026-11-28' }
   }
 };
