@@ -282,3 +282,7 @@ test('kakenagashi: Yusaya lists うなぎ湯 and 茜の湯 (official); うなぎ
   assert.equal(GENSEI.certifiedBaths(y).length, 0); assert.match(y.dilution.note, /休止/);
   assert.equal(k.evidence.type, 'third_party'); assert.equal(k.baths.length, 0); assert.equal(GENSEI.certifiedBaths(k).length, 0);
 });
+
+test('kakenagashi: Tokusa Iwaburo has no wave icon because no source states かけ流し (only 足元湧出 / 源泉100%), so no 源生の湯', () => {
+  assert.equal(kake['onsen-115'], undefined);
+});

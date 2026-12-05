@@ -238,3 +238,5 @@ test('bath colors: Yusaya うなぎ湯 lists green and black (official, changes 
   for (const c of colors['onsen-113'].colors) { assert.equal(c.scope, 'bath'); assert.deepEqual(c.scopeNames, ['うなぎ湯']); assert.equal(c.listed, true); assert.ok(c.change); }
   assert.equal(colors['onsen-114'].colors[0].color, 'milky_white'); assert.equal(colors['onsen-114'].colors[0].scope, 'facility');
 });
+
+test('bath colors: Tokusa Iwaburo has no color because no official or local source states one', () => { assert.equal(colors['onsen-115'], undefined); });
