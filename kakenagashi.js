@@ -762,6 +762,12 @@ window.ONSEN_KAKENAGASHI = {
       circulation: [{ status: 'none', scope: 'all', evidenceType: 'third_party_reported', coverage: '滝の湯の温泉', scopeNote: '隣のゆさや旅館の公式ページの施設単位の表(運営者の掲示ではない)', quote: '温泉の利用状態（滝の湯）：循環 無', url: 'https://www.yusaya.co.jp/takinoyuu/', checkedAt: '2026-11-28' }],
       disinfection: [{ status: 'none', scope: 'all', evidenceType: 'third_party_reported', coverage: '滝の湯の温泉', scopeNote: '隣のゆさや旅館の公式ページの施設単位の表(運営者の掲示ではない)', quote: '温泉の利用状態（滝の湯）：消毒処理 無', url: 'https://www.yusaya.co.jp/takinoyuu/', checkedAt: '2026-11-28' }]
     }
+  },
+  'onsen-115': {
+    scope: 'facility', baths: [],
+    evidence: { type: 'official_text', confidence: 'confirmed', note: '福島県の公式サイト「ふくしま尾瀬」(福島県 生活環境部 自然保護課)のコラム第25回(南会津町 舘岩地域編)「岩を掘り出した湯船の足元から温泉が湧き出ているため、空気に触れていないフレッシュな源泉を掛け流しで楽しめます。」。記事の見出しは「木賊温泉」で、24時間・混浴・湯あみ着の記述と問い合わせ先(舘岩観光センター)・リンク先(南会津町観光物産協会の岩風呂のページ)から、共同浴場の岩風呂を指すと判断。登録規則に従い施設単位とし、代表的な湯(岩風呂)への浴槽単位の波アイコンは付けない。南会津町観光物産協会・南会津町のページは「足元湧出」「空気に触れることなく源泉100％」までで、かけ流しの語はない' },
+    dilution: { water: 'unknown', note: '福島県・南会津町観光物産協会・南会津町のどれにも加水・加温・循環ろ過・消毒の記載はない。個人の入浴記(2022年)も温泉の利用状況の掲示は見当たらないと書く。四条件を確認できないため規則は付けず、源生の湯は保留(登録しない)' },
+    source: { url: 'https://www.pref.fukushima.lg.jp/w4/oze/column/column025.html', checkedAt: '2026-12-05' }
   }
 };
 
