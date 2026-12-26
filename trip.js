@@ -49,6 +49,7 @@ window.OnsenTrip = (() => {
   function seasonStatus(id, days) {
     const s = S[id];
     if (!s) return { state: 'unknown' };
+    if (s.suspended) return { state: 'closed' };
     const open = days.filter(d => !inAny(d, s.closed) && (!s.open || inAny(d.slice(5), openRanges(s))));
     if (!open.length) return { state: 'closed' };
     const base = { state: s.open ? 'season' : 'year', partial: open.length < days.length, noDayBath: open.every(d => inAny(d, s.noDayBath)), noStay: open.every(d => inAny(d, s.noStay)) };
@@ -99,10 +100,10 @@ window.OnsenTrip = (() => {
         + '<div class="trip-ticket-actions"><button type="button" class="stamp" data-ticket="' + esc(t.id) + '" aria-pressed="' + on + '" aria-label="' + esc(t.name) + 'で行ける湯に絞る">' + (on ? '絞り込みを解除' : 'このきっぷで行ける湯') + '</button>' + link(t.url, t.by) + '</div></article>';
     }
     function itemRow(i, days) {
-      const { x, station, status } = i, route = window.OnsenAccess.routeText(x), s = S[x.id] || {}, flags = [];
+      const { x, station, status } = i, route = window.OnsenAccess.routeText(x), flags = [];
       if (status.edge) flags.push('営業の始まり・終わりの時期です。営業日を要確認');
       if (status.partial) flags.push('休みの一部は休業です');
-      if (s.stayOnly) flags.push('入浴は宿泊者のみ'); else if (status.noDayBath) flags.push('この日は日帰り入浴を休止中');
+      if (/^(宿泊のみ|日帰り入浴不可)/.test(x.bathing || '')) flags.push('入浴は宿泊者のみ'); else if (status.noDayBath) flags.push('この日は日帰り入浴を休止中');
       if (status.noStay) flags.push('この日は宿泊を休止中');
       return '<li class="trip-item"><div class="trip-item-head"><button type="button" class="trip-name" data-trip-detail="' + esc(x.id) + '">' + esc(x.facility) + '</button><span class="trip-onsen">' + esc(x.onsen) + '・' + esc(x.prefecture) + '</span></div>'
         + '<p class="trip-route">' + esc(station || '最寄り駅は未登録') + (route ? '（' + esc(route) + '）' : '') + '</p>'

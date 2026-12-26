@@ -27,7 +27,7 @@ test('E2E: next-trip suggestions follow the date, the ticket and the visit recor
   await click('[data-run="4"]'); s = await state();
   assert.deepEqual([s.pressed, s.tickets, s.buy], [['1/23(土)〜1/24(日)'], ['大人の休日倶楽部パス（東日本）', '北陸フリーきっぷ'], ['1/22(金)まで', '1/22(金)まで']]);
   assert.equal(s.names.length, 6); assert.equal(s.more, true); assert.equal(s.safe, true);
-  assert.equal(s.closed.length, 16); assert.ok(['onsen-003', 'onsen-014'].every(id => s.closed.includes(id) && !s.names.includes(id)));
+  assert.equal(s.closed.length, 18); assert.ok(['onsen-003', 'onsen-014'].every(id => s.closed.includes(id) && !s.names.includes(id)));
   assert.match(s.count, /営業期間が未確認 \d+施設/);
   await click('.trip-more'); assert.equal((await state()).names.length, 12);
   // 検索しても、この欄は描き直さない(開いた説明や選んだ休みを保つ)
@@ -55,7 +55,7 @@ test('E2E: next-trip suggestions follow the date, the ticket and the visit recor
   assert.match(winter['営業期間'][0], /日帰り入浴を休止/); assert.match(winter['冬の行き方'][0], /青荷シャトルバス.*公式サイト・2026年12月26日確認/); assert.equal(winter['冬の行き方'][1], 'https://aoninet.com/access/');
   const closed = await rows('onsen-003');
   assert.match(closed['営業期間'][0], /2027年4月8日は冬季休館/); assert.equal('冬の行き方' in closed, false);
-  assert.equal('営業期間' in await rows('onsen-005'), false);
+  assert.equal('営業期間' in await rows('onsen-080'), false);
 
   for (const width of [1280, 768, 390, 320]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 400 });

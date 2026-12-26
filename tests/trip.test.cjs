@@ -12,12 +12,13 @@ test('season data: known facilities, valid dates, and a source for every entry',
   assert.ok(real(window.ONSEN_SEASONS_CHECKED_AT));
   for (const [id, s] of Object.entries(seasons)) {
     assert.ok(visible.some(x => x.id === id), id);
-    assert.notEqual(!!s.year, !!s.open, id + ': year か open のどちらか一方');
+    assert.equal([s.year, s.open, s.suspended].filter(Boolean).length, 1, id + ': year・open・suspended のどれか1つ');
+    if (s.suspended) assert.ok(s.text && s.url, id);
     if (s.open) { for (const r of Array.isArray(s.open[0]) ? s.open : [s.open]) assert.ok(r.length === 2 && r.every(d => real('2027-' + d)) && r[0] < r[1], id); assert.ok(s.text, id); }
     for (const r of [...(s.closed || []), ...(s.noDayBath || []), ...(s.noStay || [])]) assert.ok(r.every(real) && r[0] <= r[1], id);
     assert.match(s.url || byId(id).officialUrl || '', /^https?:\/\//, id);
     assert.equal(!!s.by && !s.url, false, id);
-    assert.deepEqual(Object.keys(s).filter(k => !['year', 'open', 'approx', 'closed', 'noDayBath', 'noStay', 'stayOnly', 'text', 'winter', 'url', 'by'].includes(k)), [], id);
+    assert.deepEqual(Object.keys(s).filter(k => !['year', 'open', 'approx', 'closed', 'noDayBath', 'noStay', 'suspended', 'text', 'winter', 'url', 'by'].includes(k)), [], id);
   }
 });
 test('ticket data: valid dates, sources, and every rail station classified', () => {
@@ -85,8 +86,10 @@ test('season status: closed, seasonal, approximate edges, partial closures, unkn
   // 春と夏〜秋に分かれる蓮華温泉ロッジ
   assert.deepEqual(['2027-03-20', '2027-05-29', '2027-08-07', '2027-12-04'].map(d => st('onsen-078', d).state), ['season', 'closed', 'season', 'closed']);
   assert.equal(st('onsen-078', '2027-08-07').edge, false);
-  assert.equal(st('onsen-005', '2027-01-09').state, 'unknown');
-  assert.equal(seasons['onsen-005'], undefined);
+  assert.equal(st('onsen-104', '2027-07-17').state, 'closed'); // 休業中の早乙女温泉
+  assert.equal(st('onsen-045', '2027-01-09', '2027-01-10', '2027-01-11').partial, true);
+  assert.equal(st('onsen-080', '2027-01-09').state, 'unknown');
+  assert.equal(seasons['onsen-080'], undefined);
 });
 test('recommendations: unvisited and open only, tickets first, short seasons first, Hokkaido counted separately', () => {
   const run = ['2027-01-23', '2027-01-24'], plans = trip.ticketPlans(run, '2026-12-26');
@@ -94,13 +97,13 @@ test('recommendations: unvisited and open only, tickets first, short seasons fir
   const nonHokkaido = visible.filter(x => x.prefecture !== '北海道');
   assert.equal(all.items.length + all.closed.length, nonHokkaido.length);
   assert.equal(all.hokkaido, visible.length - nonHokkaido.length);
-  for (const id of ['003', '009', '010', '012', '014', '020', '022', '031', '032', '038', '066', '078', '084', '086', '089', '090']) assert.ok(all.closed.some(c => c.x.id === 'onsen-' + id), id);
-  assert.equal(all.closed.length, 16);
+  for (const id of ['003', '009', '010', '012', '014', '020', '022', '031', '032', '038', '066', '078', '084', '086', '089', '090', '091', '104']) assert.ok(all.closed.some(c => c.x.id === 'onsen-' + id), id);
+  assert.equal(all.closed.length, 18);
   // 元を取りやすい県 → きっぷの対象 → 対象外の順で、それぞれ未確認の施設は後ろ
   const worth = i => i.covered.some(c => !c.plan.ticket.worth || c.plan.ticket.worth.includes(i.x.prefecture));
   const groups = plain(all.items.map(i => (!i.covered.length ? 20 : worth(i) ? 0 : 10) + (i.status.state === 'unknown' ? 1 : 0)));
   assert.ok(new Set(groups).size >= 4);
-  assert.equal(all.items[0].x.id, 'onsen-011'); // 駅のすぐ近くのほっとゆだ
+  assert.deepEqual(plain(all.items.slice(0, 2).map(i => i.x.id)), ['onsen-005', 'onsen-011']); // 駅に近く上りの無い、姉戸川温泉とほっとゆだ
   const at = id => all.items.findIndex(i => i.x.id === id);
   assert.ok(at('onsen-002') < at('onsen-076')); // 酸ヶ湯は、近くて元を取りにくい伊東の東海館より先
   assert.deepEqual(groups, [...groups].sort((a, b) => a - b));
@@ -108,7 +111,7 @@ test('recommendations: unvisited and open only, tickets first, short seasons fir
   assert.deepEqual([hokuriku.items.map(i => i.x.id), hokuriku.closed.map(i => i.x.id)].map(plain), [['onsen-067'], ['onsen-066']]);
   const summer = trip.recommend({ data: visible, isVisited: () => false, run: ['2027-07-17', '2027-07-18', '2027-07-19'], plans: [], ticketId: '' });
   assert.equal(summer.items[0].x.id, 'onsen-022'); // 入浴できる期間が最も短い川原毛大湯滝
-  assert.equal(summer.closed.length, 0);
+  assert.deepEqual(plain(summer.closed.map(c => c.x.id)), ['onsen-104']); // 夏も休みなのは、休業中の早乙女温泉だけ
   const lengths = plain(summer.items.filter(i => i.status.state === 'season').map(i => i.status.length));
   assert.deepEqual(lengths, [...lengths].sort((a, b) => a - b));
 });
