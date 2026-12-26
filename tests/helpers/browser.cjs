@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
+const { serveTiles } = require('./map-tiles.cjs');
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function connect(url) {
@@ -48,7 +49,7 @@ async function startBrowser(executable, url) {
     '--disable-extensions', '--disable-sync', '--no-first-run', '--no-default-browser-check',
     `--user-data-dir=${profile}`, '--remote-debugging-port=0', '--remote-allow-origins=*', url],
   { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
-  let stderr = '', spawnError, client, control, closing;
+  let stderr = '', spawnError, client, control, tiles, closing;
   child.stderr.on('data', chunk => { stderr = (stderr + chunk).slice(-8000); });
   child.on('error', error => { spawnError = error; });
   const exited = new Promise(resolve => child.once('exit', resolve));
@@ -60,6 +61,7 @@ async function startBrowser(executable, url) {
       if (control) await control.send('Browser.close', {}, 2000).catch(() => {});
       client?.close();
       control?.close();
+      tiles?.close();
       if (child.exitCode === null && !spawnError) {
         await Promise.race([exited, delay(2000)]);
         if (child.exitCode === null) { child.kill(); await Promise.race([exited, delay(2000)]); }
@@ -93,6 +95,7 @@ async function startBrowser(executable, url) {
     // 接続先を /json/version に問い合わせない。PCが混んでいると時間切れになり、内容の無いエラー(error: '')でテストがたまに失敗した。
     control = await connect(`ws://127.0.0.1:${port}${browserPath}`);
     client = await connect(page.webSocketDebuggerUrl);
+    if (!process.env.ONSEN_E2E_REAL_TILES) { tiles = await connect(page.webSocketDebuggerUrl); await serveTiles(tiles); }
     await client.send('Page.bringToFront');
     const evaluate = async expression => {
       const result = await client.send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
