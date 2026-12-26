@@ -125,6 +125,28 @@ test('recommendations: unvisited and open only, tickets first, short seasons fir
   const lengths = plain(summer.items.filter(i => i.status.state === 'season').map(i => i.status.length));
   assert.deepEqual(lengths, [...lengths].sort((a, b) => a - b));
 });
+test('stay-only inns are suggested only when the day after a possible night is also off', () => {
+  const at = (run, ticketId = '', today = run[0]) => { const plans = trip.ticketPlans(run, today), r = trip.recommend({ data: visible, isVisited: () => false, run, plans, ticketId }), ids = l => plain(l.map(i => i.x.id)); return { items: ids(r.items), closed: ids(r.closed), needStay: ids(r.needStay) }; };
+  const stayOnly = visible.filter(x => /^(基本)?(宿泊のみ|日帰り入浴不可)/.test(x.bathing || '')).map(x => x.id);
+  assert.ok(stayOnly.includes('onsen-024') && stayOnly.includes('onsen-037') && stayOnly.includes('onsen-113'));
+  // 日曜だけ・平日に挟まれた祝日: 宿泊者のみの湯は、休業でなければ needStay に入る
+  for (const day of ['2026-12-27', '2027-02-11', '2027-04-29']) {
+    const r = at([day]);
+    assert.deepEqual(r.items.filter(id => stayOnly.includes(id)), [], day);
+    assert.deepEqual(stayOnly.filter(id => !r.needStay.includes(id) && !r.closed.includes(id)), [], day);
+  }
+  // 冬だけ日帰りを休む宿(吾妻屋・青荷温泉)も同じ。青荷温泉の日帰り休止は1月から
+  assert.ok(at(['2026-12-27']).needStay.includes('onsen-033') && at(['2026-12-27']).items.includes('onsen-093'));
+  assert.ok(at(['2027-02-11']).needStay.includes('onsen-093') && at(['2027-04-29']).items.includes('onsen-033'));
+  // 2日以上の休みなら、泊まれるので外さない
+  const weekend = at(['2027-01-23', '2027-01-24']);
+  assert.deepEqual(weekend.needStay, []); assert.ok(weekend.items.includes('onsen-024') && weekend.items.includes('onsen-093'));
+  // きっぷが使えるのは土曜だけでも、翌日の日曜が休みなら泊まれる
+  assert.deepEqual(at(['2027-01-30', '2027-01-31'], 'otona-east-2027-01', '2026-12-27').needStay, []);
+  // 泊まれる日が最終日だけなら泊まれない。宿泊も休止中なら、連休でも入れない
+  const inn = { id: 'onsen-024', bathing: '宿泊のみ' };
+  assert.deepEqual([trip.canBathe(inn, ['2027-01-24'], ['2027-01-23', '2027-01-24']), trip.canBathe({ ...inn, id: 'onsen-085' }, ['2027-02-13'], ['2027-02-13', '2027-02-14'])], [false, false]);
+});
 test('the module never sends visit records anywhere', () => {
   const code = fs.readFileSync(path.resolve('trip.js'), 'utf8');
   assert.doesNotMatch(code, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|localStorage|gtag|dataLayer/);

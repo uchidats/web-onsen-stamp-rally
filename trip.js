@@ -50,39 +50,46 @@ window.OnsenTrip = (() => {
   }
 
   const openRanges = s => Array.isArray(s.open[0]) ? s.open : [s.open];
+  const isOpenOn = (s, d) => !inAny(d, s.closed) && (!s.open || inAny(d.slice(5), openRanges(s)));
+  const isStayOnly = x => /^(基本)?(宿泊のみ|日帰り入浴不可)/.test(x.bathing || '');
   const dayOfYear = md => Math.round((ms('2027-' + md) - ms('2027-01-01')) / DAY);
   // state: 'closed'(どの日も休み) / 'season'(決まった期間だけの営業で、その日は営業) / 'year'(冬も営業) / 'unknown'(未確認)
   function seasonStatus(id, days) {
     const s = S[id];
     if (!s) return { state: 'unknown' };
     if (s.suspended) return { state: 'closed' };
-    const open = days.filter(d => !inAny(d, s.closed) && (!s.open || inAny(d.slice(5), openRanges(s))));
+    const open = days.filter(d => isOpenOn(s, d));
     if (!open.length) return { state: 'closed' };
     const base = { state: s.open ? 'season' : 'year', partial: open.length < days.length, noDayBath: open.every(d => inAny(d, s.noDayBath)), noStay: open.every(d => inAny(d, s.noStay)) };
     if (!s.open) return base;
     const ranges = openRanges(s).map(r => r.map(dayOfYear)), at = open.map(d => dayOfYear(d.slice(5)));
     return { ...base, length: ranges.reduce((sum, [from, to]) => sum + to - from + 1, 0), edge: !!s.approx && at.some(n => ranges.some(([from, to]) => from <= n && n <= to && (n - from < EDGE_DAYS || to - n < EDGE_DAYS))) };
   }
+  // days のうちに湯に入れるか。日帰りで入れる日があるか、泊まれて翌日も休み(run の中)の日があればよい。営業期間が未確認の施設は、開いているものとして見る
+  function canBathe(x, days, run) {
+    const s = S[x.id] || {};
+    return days.some(d => isOpenOn(s, d) && (!isStayOnly(x) && !inAny(d, s.noDayBath) || !inAny(d, s.noStay) && run.includes(addDays(d, 1))));
+  }
   const seasonText = id => { const s = S[id]; return s ? s.text || '冬も営業' : ''; };
   const winterText = id => (S[id] || {}).winter || '';
   const isWinter = days => days.some(d => ['12', '01', '02', '03'].includes(d.slice(5, 7)));
 
-  // おすすめ。北海道は鉄道のきっぷでは遠いので含めず、件数だけ返す。並び順は きっぷで行ける(元を取りやすい県が先) → 営業期間が短い → 冬も営業 → 未確認、同じなら上りが少ない順
+  // おすすめ。休業の湯(closed)と、泊まらないと入れないのに翌日が休みでない湯(needStay)は分けて返す。北海道は鉄道のきっぷでは遠いので含めず、件数だけ返す。並び順は きっぷで行ける(元を取りやすい県が先) → 営業期間が短い → 冬も営業 → 未確認、同じなら上りが少ない順
   function recommend({ data, isVisited, run, plans, ticketId }) {
-    const left = data.filter(x => !isVisited(x)), items = [], closed = [], plan = plans.find(p => p.ticket.id === ticketId);
+    const left = data.filter(x => !isVisited(x)), items = [], closed = [], needStay = [], plan = plans.find(p => p.ticket.id === ticketId);
     for (const x of left) {
       if (x.prefecture === '北海道') continue;
       const station = window.OnsenAccess.station(x), hub = window.OnsenAccess.hub(x), stations = hub ? [station, hub.station] : [station];
       const covered = plans.map(p => ({ plan: p, extra: coverageAny(p.ticket, stations, p.days.length) })).filter(c => c.extra !== null);
       if (plan && !covered.some(c => c.plan === plan)) continue;
-      const status = seasonStatus(x.id, plan ? plan.days : run);
-      (status.state === 'closed' ? closed : items).push({ x, station, hub, status, covered });
+      const days = plan ? plan.days : run, status = seasonStatus(x.id, days);
+      (status.state === 'closed' ? closed : canBathe(x, days, run) ? items : needStay).push({ x, station, hub, status, covered });
     }
     const group = { season: 0, year: 1, unknown: 2 }, climb = x => (window.OnsenAccess.route(x) || { climbM: Infinity }).climbM;
     const value = i => !i.covered.length ? 2 : i.covered.some(c => !c.plan.ticket.worth || c.plan.ticket.worth.includes(i.x.prefecture)) ? 0 : 1;
     const key = i => [value(i), group[i.status.state], i.status.length || 0, climb(i.x), i.x.number];
     items.sort((a, b) => { const p = key(a), q = key(b), n = p.findIndex((v, k) => v !== q[k]); return n < 0 ? 0 : p[n] - q[n]; });
-    return { items, closed, hokkaido: left.filter(x => x.prefecture === '北海道').length };
+    return { items, closed, needStay, hokkaido: left.filter(x => x.prefecture === '北海道').length };
   }
 
   const md = d => Number(d.slice(5, 7)) + '/' + Number(d.slice(8)), dayName = d => '(' + WEEK[weekday(d)] + (isHoliday(d) ? '・祝' : '') + ')';
@@ -110,7 +117,7 @@ window.OnsenTrip = (() => {
       const { x, station, hub, status } = i, route = window.OnsenAccess.routeText(x), flags = [];
       if (status.edge) flags.push('営業の始まり・終わりの時期です。営業日を要確認');
       if (status.partial) flags.push('休みの一部は休業です');
-      if (/^(宿泊のみ|日帰り入浴不可)/.test(x.bathing || '')) flags.push('入浴は宿泊者のみ'); else if (status.noDayBath) flags.push('この日は日帰り入浴を休止中');
+      if (isStayOnly(x)) flags.push('入浴は宿泊者のみ'); else if (status.noDayBath) flags.push('この日は日帰り入浴を休止中');
       if (status.noStay) flags.push('この日は宿泊を休止中');
       return '<li class="trip-item"><div class="trip-item-head"><button type="button" class="trip-name" data-trip-detail="' + esc(x.id) + '">' + esc(x.facility) + '</button><span class="trip-onsen">' + esc(x.onsen) + '・' + esc(x.prefecture) + '</span></div>'
         + '<p class="trip-route">' + esc(station || '最寄り駅は未登録') + (route ? '（' + esc(route) + '）' : '') + (hub ? '<br>バス・送迎の起点：' + esc(hub.station) + '（' + esc(hub.text) + '）' : '') + '</p>'
@@ -122,15 +129,15 @@ window.OnsenTrip = (() => {
     function refresh() {
       const run = runs[index], plans = ticketPlans(run, today);
       if (!plans.some(p => p.ticket.id === ticketId)) ticketId = '';
-      const { items, closed, hokkaido } = recommend({ data, isVisited, run, plans, ticketId }), plan = plans.find(p => p.ticket.id === ticketId), days = plan ? plan.days : run, unknown = items.filter(i => i.status.state === 'unknown').length;
+      const { items, closed, needStay, hokkaido } = recommend({ data, isVisited, run, plans, ticketId }), plan = plans.find(p => p.ticket.id === ticketId), days = plan ? plan.days : run, unknown = items.filter(i => i.status.state === 'unknown').length, out = closed.length + needStay.length;
       container.querySelectorAll('.trip-run').forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
       find('.trip-tickets').innerHTML = plans.length ? plans.map(ticketCard).join('') : '<p class="note">この休みに使える、登録済みのきっぷはありません。</p>';
-      find('.trip-count').textContent = items.length ? spanText(days) + (plan ? '・' + plan.ticket.name : '') + '：まだ行っていない湯 ' + items.length + '施設' + (unknown ? '（うち営業期間が未確認 ' + unknown + '施設）' : '') : closed.length ? '条件に合うまだ行っていない湯は、この日はすべて休業です。' : '条件に合うまだ行っていない湯はありません。';
+      find('.trip-count').textContent = items.length ? spanText(days) + (plan ? '・' + plan.ticket.name : '') + '：まだ行っていない湯 ' + items.length + '施設' + (unknown ? '（うち営業期間が未確認 ' + unknown + '施設）' : '') : out ? '条件に合うまだ行っていない湯は、この日はどこも入れません。' : '条件に合うまだ行っていない湯はありません。';
       find('.trip-list').innerHTML = items.slice(0, shown).map(i => itemRow(i, days)).join('');
       find('.trip-more').hidden = items.length <= shown;
-      const box = find('.trip-closed'); box.hidden = !closed.length;
-      box.querySelector('summary').textContent = 'この日は休業のため外した湯（' + closed.length + '施設）';
-      box.querySelector('ul').innerHTML = closed.map(({ x }) => '<li><button type="button" class="trip-name" data-trip-detail="' + esc(x.id) + '">' + esc(x.facility) + '</button><span>' + esc(seasonText(x.id)) + '</span></li>').join('');
+      const box = find('.trip-closed'); box.hidden = !out;
+      box.querySelector('summary').textContent = 'この日は入れないため外した湯（' + out + '施設）';
+      box.querySelector('ul').innerHTML = [...closed.map(i => [i.x, seasonText(i.x.id)]), ...needStay.map(i => [i.x, '宿泊者のみ。翌日が休みではないため、泊まれません'])].map(([x, why]) => '<li><button type="button" class="trip-name" data-trip-detail="' + esc(x.id) + '">' + esc(x.facility) + '</button><span>' + esc(why) + '</span></li>').join('');
       const oneWay = window.OnsenAccess.oneWayUrl({ prefecture: '福島県' });
       find('.trip-foot').innerHTML = '<ul class="trip-foot-links"><li>' + link(oneWay, '片道GO!の車を探す（東北発）') + '<small>東北からの帰りに。非公式ビューア</small></li>'
         + (hokkaido ? T.flights.map(f => '<li>' + link(f.url, f.name) + '<small>北海道のまだ行っていない' + hokkaido + '施設は、飛行機が必要なため上の一覧に含めていません</small></li>').join('') : '') + '</ul>'
@@ -147,5 +154,5 @@ window.OnsenTrip = (() => {
     // 検索や絞り込みでも呼ばれるので、訪問記録が変わったときだけ描き直す
     return { refresh() { const key = data.filter(isVisited).map(x => x.id).join(); if (key !== drawnFor) { drawnFor = key; refresh(); } } };
   }
-  return { create, todayJst, offRuns, ticketPlan, ticketPlans, coverage, seasonStatus, seasonText, winterText, recommend, spanText };
+  return { create, todayJst, offRuns, ticketPlan, ticketPlans, coverage, seasonStatus, canBathe, seasonText, winterText, recommend, spanText };
 })();

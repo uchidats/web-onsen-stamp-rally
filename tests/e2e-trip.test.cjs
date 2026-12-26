@@ -67,6 +67,17 @@ test('E2E: next-trip suggestions follow the date, the ticket and the visit recor
   }
   await send('Emulation.clearDeviceMetricsOverride');
 
+  // 日曜だけの休みでは、宿泊者のみの宿を候補に出さず、外した理由を示す。連休を選ぶと候補に戻る
+  await loadAt('2026-12-27T03:00:00Z');
+  const showAll = () => evaluate("(()=>{const b=document.querySelector('.trip-more');while(!b.hidden)b.click()})()"), flagged = () => evaluate("[...document.querySelectorAll('.trip-list .trip-flag')].filter(e=>e.textContent.includes('宿泊者のみ')).length");
+  await showAll(); s = await state();
+  assert.deepEqual([s.pressed, await flagged()], [['12/27(日)'], 0]);
+  assert.ok(['onsen-024', 'onsen-037'].every(id => s.closed.includes(id) && !s.names.includes(id)));
+  assert.match(await evaluate("document.querySelector('.trip-closed [data-trip-detail=onsen-024]').parentElement.textContent"), /宿泊者のみ。翌日が休みではないため/);
+  assert.equal(await evaluate("document.querySelector('.trip-closed summary').textContent"), `この日は入れないため外した湯（${s.closed.length}施設）`);
+  await click('[data-run="1"]'); await showAll(); s = await state();
+  assert.ok(['onsen-024', 'onsen-037'].every(id => s.names.includes(id) && !s.closed.includes(id)) && await flagged() > 0);
+
   // 夏は、入浴できる期間が最も短い湯が先頭に来る。発表済みのきっぷが無いことも示す
   await loadAt('2027-07-14T03:00:00Z'); s = await state();
   assert.deepEqual([s.pressed, s.tickets, s.names[0]], [['7/17(土)〜7/19(月・祝)'], [], 'onsen-022']);
