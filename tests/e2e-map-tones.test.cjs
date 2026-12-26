@@ -80,8 +80,7 @@ test('E2E: warm monochrome tiles, comparison screenshots and isolated UI', async
         await evaluate("document.getElementById('modalClose').click()");
         const zoomBefore=await evaluate("document.querySelector('.leaflet-tile-container').style.transform");
         await evaluate("document.querySelector('.leaflet-control-zoom-in').click()");
-        await new Promise(r=>setTimeout(r,500));
-        assert.notEqual(await evaluate("document.querySelector('.leaflet-tile-container').style.transform"),zoomBefore);
+        await waitFor(`document.querySelector('.leaflet-tile-container').style.transform!==${JSON.stringify(zoomBefore)}`);
         await waitFor("[...document.querySelectorAll('#mapCanvas img.leaflet-tile')].every(t=>t.complete&&t.naturalWidth===256)");
         const detail=await send('Page.captureScreenshot',{format:'png'});
         fs.writeFileSync(`scratch/map-tones/${slug}-${width}-after-zoom.png`,Buffer.from(detail.data,'base64'));

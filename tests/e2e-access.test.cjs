@@ -23,9 +23,9 @@ test('E2E: climb filter and the station/access rows in the detail view', async t
       ['onsen-090', '未登録', false, ['電車・バスの経路を調べる']],
     ]) {
       await evaluate(`document.querySelector('[data-detail="${id}"]').click()`);
-      const s = await evaluate(`(()=>{const dl=document.getElementById('detailList'),dd=[...dl.querySelectorAll('dd')],m=document.querySelector('.modal'),mr=m.getBoundingClientRect(),n=dd[1].querySelector('.access-note');
-        return{labels:[...dl.querySelectorAll('dt')].map(e=>e.textContent),station:dd[1].textContent.replace(n?n.textContent:'',''),note:n?n.textContent:'',links:[...dl.querySelectorAll('a')].map(a=>({text:a.textContent,href:a.href,label:a.getAttribute('aria-label'),safe:a.target==='_blank'&&a.rel==='noopener noreferrer',inside:a.getBoundingClientRect().right<=mr.right})),overflow:m.scrollWidth>m.clientWidth}})()`);
-      assert.deepEqual(s.labels, ['日帰り入浴', '最寄り駅', 'アクセス'], id);
+      const s = await evaluate(`(()=>{const dl=document.getElementById('detailList'),dt=[...dl.querySelectorAll('dt')],st=dt.find(e=>e.textContent==='最寄り駅').nextElementSibling,m=document.querySelector('.modal'),mr=m.getBoundingClientRect(),n=st.querySelector('.access-note');
+        return{labels:[...dl.querySelectorAll('dt')].map(e=>e.textContent),station:st.textContent.replace(n?n.textContent:'',''),note:n?n.textContent:'',links:[...dl.querySelectorAll('.access-links a')].map(a=>({text:a.textContent,href:a.href,label:a.getAttribute('aria-label'),safe:a.target==='_blank'&&a.rel==='noopener noreferrer',inside:a.getBoundingClientRect().right<=mr.right})),overflow:m.scrollWidth>m.clientWidth}})()`);
+      assert.deepEqual(s.labels, ['日帰り入浴', '営業期間', '最寄り駅', 'アクセス'], id);
       assert.equal(s.station, station, id);
       assert.equal(s.note.includes('目安') && s.note.includes('冬季閉鎖'), note, id);
       assert.deepEqual(s.links.map(a => a.text), links, id);
