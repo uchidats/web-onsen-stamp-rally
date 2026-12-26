@@ -8,12 +8,12 @@ test('E2E: climb filter and the station/access rows in the detail view', async t
   for (let i = 0; i < 100 && !await evaluate('!!window.OnsenHost'); i++) await new Promise(r => setTimeout(r, 50));
   const climb = async v => { await evaluate(`(()=>{const e=document.getElementById('climbSelect');e.value='${v}';e.dispatchEvent(new Event('change'))})()`); return evaluate("parseInt(document.getElementById('resultCount').textContent)"); };
   assert.equal(await evaluate("document.querySelector('label[for=climbSelect]').textContent"), '駅からの獲得標高');
-  assert.deepEqual([await climb('400'), await climb('600'), await climb('')], [59, 79, 113]);
+  assert.deepEqual([await climb('400'), await climb('600'), await climb('')], [58, 78, 112]);
   // 他の条件と組み合わせられ、「条件クリア」で戻る
   await climb('400');
   assert.equal(await evaluate("(()=>{const e=document.getElementById('prefSelect');e.value='長野県';e.dispatchEvent(new Event('change'));return [...document.querySelectorAll('.facility-entry')].every(r=>OnsenAccess.withinClimb(ONSEN_DATA.find(x=>x.id===r.dataset.facilityId),400)&&ONSEN_DATA.find(x=>x.id===r.dataset.facilityId).prefecture==='長野県')&&document.querySelectorAll('.facility-entry').length>0})()"), true);
   await evaluate("document.getElementById('clearFilter').click();while(!document.getElementById('showMore').classList.contains('hide'))document.getElementById('showMore').click()");
-  assert.equal(await evaluate("document.getElementById('climbSelect').value+document.querySelectorAll('.facility-entry').length"), '113');
+  assert.equal(await evaluate("document.getElementById('climbSelect').value+document.querySelectorAll('.facility-entry').length"), '112');
   for (const width of [1280, 390, 320]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 400 });
     for (const [id, station, note, links, hub] of [

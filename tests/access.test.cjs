@@ -60,7 +60,7 @@ test('access estimates: text and limits use the same rounded value', () => {
   assert.equal(api.withinClimb(byId('onsen-016'), '600'), true, 'shown as 約600m, so it belongs to 600m以下');
   assert.equal(api.withinClimb(byId('onsen-035'), '600'), false, '約620m');
   const count = limit => visible.filter(x => api.withinClimb(x, limit)).length;
-  assert.deepEqual([count(''), count('400'), count('600')], [visible.length, 59, 79]);
+  assert.deepEqual([count(''), count('400'), count('600')], [visible.length, 58, 78]);
 });
 
 test('access links: transit directions to the same place as the map link, one-way cars for Tohoku only', () => {

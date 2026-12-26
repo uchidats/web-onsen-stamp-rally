@@ -2575,5 +2575,6 @@ window.ONSEN_DATA = [
 // 訪問履歴・メモはIDで端末とクラウドに残り、ここから外すと元どおり表示・集計に戻る。理由は docs/archived-facilities.md(内部向け)。
 window.ONSEN_ARCHIVED = {
   'onsen-029': { since: '2026-10-22' },
-  'onsen-105': { since: '2026-12-26' }
+  'onsen-105': { since: '2026-12-26' },
+  'onsen-095': { since: '2026-12-27' }
 };

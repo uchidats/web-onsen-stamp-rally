@@ -112,7 +112,6 @@ test('E2E: bath color dots on onsen cards and in 代表的な湯 (hover, tap, ke
       // 2026-11-15 追加(まっぷる「鉄分の多い茶褐色の湯」。第三者資料・施設全体)
       'onsen-094': ['湯の色: 茶褐色（施設全体）。資料の表現「鉄分の多い茶褐色の湯」。第三者資料の記載です。'],
       // 2026-11-20 追加(湯シュラン2026・公式「温泉」ページ・新潟県観光協会)
-      'onsen-095': ['湯の色: 茶褐色（施設全体）。資料の表現「濃い茶褐色」。湧出直後は透明で、空気に触れると鉄分の酸化で茶褐色に変わります。第三者資料の記載です。'],
       'onsen-096': ['湯の色: 乳白色（信玄の薬湯）。公式の表現「青みがかった乳白色」。'],
       'onsen-097': ['湯の色: 無色透明（施設全体）。資料の表現「ほぼ無色透明」。わずかに白く濁っています。第三者資料の記載です。'],
       // 2026-11-21 追加(公式「大浴場」・豊富温泉公式「泉質・効能」・ローマの泉公式)
@@ -292,7 +291,7 @@ test('E2E: bath color dots on onsen cards and in 代表的な湯 (hover, tap, ke
       'onsen-102': { '大浴槽（熱めの湯）': 1, '個室家族風呂': 1 },
       'onsen-113': { 'うなぎ湯': 2 }
     };
-    const NO_DETAIL_DOTS = ['onsen-041', 'onsen-114', 'onsen-110', 'onsen-108', 'onsen-106', 'onsen-107', 'onsen-104', 'onsen-103', 'onsen-091', 'onsen-092', 'onsen-093', 'onsen-094', 'onsen-095', 'onsen-097', 'onsen-098', 'onsen-099', 'onsen-100', 'onsen-043', 'onsen-044', 'onsen-034', 'onsen-036', 'onsen-039', 'onsen-028', 'onsen-004', 'onsen-015', 'onsen-017', 'onsen-007', 'onsen-008', 'onsen-009', 'onsen-013', 'onsen-014', 'onsen-019', 'onsen-023', 'onsen-024', 'onsen-027', 'onsen-040', 'onsen-045', 'onsen-049', 'onsen-053', 'onsen-065', 'onsen-067'];
+    const NO_DETAIL_DOTS = ['onsen-041', 'onsen-114', 'onsen-110', 'onsen-108', 'onsen-106', 'onsen-107', 'onsen-104', 'onsen-103', 'onsen-091', 'onsen-092', 'onsen-093', 'onsen-094', 'onsen-097', 'onsen-098', 'onsen-099', 'onsen-100', 'onsen-043', 'onsen-044', 'onsen-034', 'onsen-036', 'onsen-039', 'onsen-028', 'onsen-004', 'onsen-015', 'onsen-017', 'onsen-007', 'onsen-008', 'onsen-009', 'onsen-013', 'onsen-014', 'onsen-019', 'onsen-023', 'onsen-024', 'onsen-027', 'onsen-040', 'onsen-045', 'onsen-049', 'onsen-053', 'onsen-065', 'onsen-067'];
     for (const width of [1280, 390, 320]) {
       await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 400 });
       for (const [id, want] of Object.entries(DETAIL)) {

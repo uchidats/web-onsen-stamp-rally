@@ -11,7 +11,7 @@ const plan = (id, run, today) => { const p = trip.ticketPlan(ticket(id), run, to
 test('season data: known facilities, valid dates, and a source for every entry', () => {
   assert.ok(real(window.ONSEN_SEASONS_CHECKED_AT));
   for (const [id, s] of Object.entries(seasons)) {
-    assert.ok(visible.some(x => x.id === id), id);
+    assert.ok(master.some(x => x.id === id), id); // 一時非公開の施設のデータは、戻すときのために残す
     assert.equal([s.year, s.open, s.suspended].filter(Boolean).length, 1, id + ': year・open・suspended のどれか1つ');
     if (s.suspended) assert.ok(s.text && s.url, id);
     if (s.open) { for (const r of Array.isArray(s.open[0]) ? s.open : [s.open]) assert.ok(r.length === 2 && r.every(d => real('2027-' + d)) && r[0] < r[1], id); assert.ok(s.text, id); }
