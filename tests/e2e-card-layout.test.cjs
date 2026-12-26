@@ -55,7 +55,7 @@ test('E2E: facility name links and map icons fit desktop and mobile cards', asyn
       const layout=await evaluate(`(() => {
         const cards=[...document.querySelectorAll('#cards .card')];
         return {overflow:document.documentElement.scrollWidth>innerWidth,cards:cards.map((card,i)=>{
-          const row=card.querySelector('.facility'),meta=card.querySelector('.facility-meta'),name=row.querySelector('.facility-name'),pin=meta.querySelector('.map-link:not(.stay-link)');
+          const row=card.querySelector('.facility'),meta=card.querySelector('.facility-meta'),name=row.querySelector('.facility-name'),pin=meta.querySelector('.map-link:not(.stay-link):not(.report-link)');
           const r=row.getBoundingClientRect(),m=meta.getBoundingClientRect(),n=name.getBoundingClientRect(),p=pin?.getBoundingClientRect();
           return {id:row.parentElement.dataset.facilityId,official:name.tagName==='A',map:!!pin,name:name.textContent,
             officialUrl:name.href,mapLabel:pin?.getAttribute('aria-label'),safe:!pin||(pin.target==='_blank'&&pin.rel.includes('noopener')),
@@ -63,8 +63,9 @@ test('E2E: facility name links and map icons fit desktop and mobile cards', asyn
             contained:n.left>=r.left-1&&n.right<=r.right+1&&(!p||p.right<=r.right+1),
             grouped:Math.abs(m.left-r.left)<1&&Math.abs(m.top-r.bottom-5)<1&&(!p||Math.abs(p.left-m.left)<1),
             noSeparateOfficial:!row.querySelector('.facility-link'),direct:!pin||pin.parentElement===meta,
-            leftAligned:getComputedStyle(meta).justifyContent==='flex-start',
-            order:[...meta.children].map(e=>e.classList.contains('stay-link')?'stay':e.classList.contains('map-link')?'map':e.classList.contains('facility-detail')?'detail':'tag'),
+            leftAligned:Math.abs(meta.firstElementChild.getBoundingClientRect().left-m.left)<1, // 値の名前はEdgeの版で変わる(flex-start/flow-start)ので位置で見る
+           
+            order:[...meta.children].map(e=>e.classList.contains('stay-link')?'stay':e.classList.contains('report-link')?'report':e.classList.contains('map-link')?'map':e.classList.contains('facility-detail')?'detail':'tag'),
             metadataContained:[...meta.children].every(e=>{const b=e.getBoundingClientRect();return b.left>=m.left-1&&b.right<=m.right+1}),
             badge:!!row.querySelector('.conquered-badge'),badgeFits:!row.querySelector('.conquered-badge')||row.querySelector('.conquered-badge').getBoundingClientRect().right<=r.right+1,
             badgeOutsideLink:!row.querySelector('a .conquered-badge'),noOldStatus:!card.querySelector('.facility-status')&&!/訪問済み|未訪問/.test(card.textContent)};
@@ -78,7 +79,7 @@ test('E2E: facility name links and map icons fit desktop and mobile cards', asyn
         assert.equal(c.official,!!fixtures[i].officialUrl);
         assert.equal(c.map,!!fixtures[i].mapUrl);
         assert.equal(c.name,fixtures[i].facility);
-        assert.deepEqual(c.order,[...(c.map?['map']:[]),...(STAY.googleVerified(c.id)&&fixtures[i].category!=='日帰り旅名湯'?['stay']:[]),'detail','tag',...(HITOU_IDS.includes(c.id)?['tag']:[]),...(fixtures[i].springType?['tag']:[])]); // 加盟宿は「秘♨」が分類ラベルの右に並ぶ
+        assert.deepEqual(c.order,[...(c.map?['map']:[]),...(STAY.googleVerified(c.id)&&fixtures[i].category!=='日帰り旅名湯'?['stay']:[]),'detail','report','tag',...(HITOU_IDS.includes(c.id)?['tag']:[]),...(fixtures[i].springType?['tag']:[])]); // 加盟宿は「秘♨」が分類ラベルの右に並ぶ
         assert.equal(c.badge,['onsen-015','onsen-005'].includes(c.id));
         if(c.official)assert.equal(c.officialUrl,fixtures[i].officialUrl);
         if(c.map)assert.ok(c.mapLabel.includes('Google Maps')&&c.mapLabel.includes(fixtures[i].facility));
@@ -100,20 +101,20 @@ test('E2E: facility name links and map icons fit desktop and mobile cards', asyn
       const shot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:bounds});
       fs.writeFileSync(`scratch/card-layout-qa/cards-${width}.png`,Buffer.from(shot.data,'base64'));
     }
-    assert.equal(await evaluate("document.querySelectorAll('[data-group=nyuto] .facility-entry').length"),3);
+    assert.equal(await evaluate("document.querySelectorAll('[data-group=nyuto] .facility-entry').length"),2); // ここまでは架空データ(乳頭温泉郷は2施設)
     await evaluate("document.querySelector('[data-detail=onsen-015]').click();document.getElementById('detailStamp').click();document.getElementById('modalClose').click()");
     assert.equal(await evaluate("document.querySelector('[data-facility-id=onsen-015] .conquered-badge').textContent"),'制覇');
     assert.equal(await evaluate("!!document.querySelector('[data-facility-id=onsen-016] .conquered-badge')"),false);
     for(const status of ['visited','unvisited']){
       await evaluate(`document.getElementById('statusSelect').value='${status}';document.getElementById('statusSelect').dispatchEvent(new Event('change'))`);
-      assert.deepEqual(await evaluate("[...document.querySelectorAll('[data-group=nyuto] .facility-entry')].map(e=>e.dataset.facilityId)"),status==='visited'?['onsen-015']:['onsen-016','onsen-086']);
+      assert.deepEqual(await evaluate("[...document.querySelectorAll('[data-group=nyuto] .facility-entry')].map(e=>e.dataset.facilityId)"),status==='visited'?['onsen-015']:['onsen-016']);
     }
     await evaluate("document.getElementById('clearFilter').click();document.getElementById('search').value=ONSEN_DATA[1].facility;document.getElementById('search').dispatchEvent(new Event('input'))");
     assert.equal(await evaluate("document.querySelectorAll('.facility-entry').length"),1);
     assert.equal(await evaluate("document.querySelector('.facility-entry').dataset.facilityId"),'onsen-016');
     useMaster=true;
     await evaluate('localStorage.clear();location.reload()');
-    await waitFor("document.querySelector('[data-group=nyuto] .facility-entry') && ONSEN_DATA.length===89");
+    await waitFor("document.querySelector('[data-group=nyuto] .facility-entry') && ONSEN_DATA.length===113");
     for(const width of [1440,1280,768,390,320]){
       await send('Emulation.setDeviceMetricsOverride',{width,height:1000,deviceScaleFactor:1,mobile:width<400});
       await evaluate("document.getElementById('onsens').scrollIntoView()");
@@ -140,7 +141,7 @@ test('E2E: facility name links and map icons fit desktop and mobile cards', asyn
       const filterBounds=await evaluate("(()=>{const r=document.querySelector('.filters').getBoundingClientRect();return{x:r.left+scrollX,y:r.top+scrollY,width:r.width,height:r.height,scale:1}})()");
       const filterShot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:filterBounds});fs.writeFileSync('scratch/card-layout-qa/filters-'+width+'.png',Buffer.from(filterShot.data,'base64'));
       assert.ok(await evaluate(`(()=>{const links=[document.querySelector('.hero-actions .primary'),...document.querySelectorAll('.facility-detail')];return links.filter(link=>link.getClientRects().length).every(link=>{const icon=link.querySelector('.external-link-icon'),style=getComputedStyle(link);return icon&&icon.getAttribute('aria-hidden')==='true'&&Math.abs(icon.getBoundingClientRect().width-14)<0.1&&Math.abs(icon.getBoundingClientRect().height-14)<0.1&&['flex','inline-flex'].includes(style.display)&&style.alignItems==='center'&&style.whiteSpace==='nowrap'&&style.gap==='6px';})&&links[0].getAttribute('href')==='#onsens'&&links[0].querySelector('svg').innerHTML===links[1].querySelector('svg').innerHTML;})()`),'matching SVG icons and aligned unbroken labels');
-      assert.deepEqual(layout.nyuto.map(r=>r.id),['onsen-015','onsen-016']);
+      assert.deepEqual(layout.nyuto.map(r=>r.id),['onsen-015','onsen-016','onsen-086']);
       assert.notEqual(layout.nyuto[0].official,layout.nyuto[1].official);assert.notEqual(layout.nyuto[0].map,layout.nyuto[1].map);
       assert.ok(new Set(layout.heights).size>1);
       results.push({width,master:true,...layout});
@@ -150,7 +151,7 @@ test('E2E: facility name links and map icons fit desktop and mobile cards', asyn
     }
     await evaluate("while(!document.getElementById('showMore').classList.contains('hide'))document.getElementById('showMore').click()");
     assert.equal(await evaluate("document.querySelectorAll('#cards .card').length"),96);
-    assert.equal(await evaluate("new Set([...document.querySelectorAll('.facility-entry')].map(r=>r.dataset.facilityId)).size"),89);
+    assert.equal(await evaluate("new Set([...document.querySelectorAll('.facility-entry')].map(r=>r.dataset.facilityId)).size"),113);
     await evaluate("document.querySelector('[data-detail=onsen-015]').click()");
     assert.equal(await evaluate("document.querySelector('#modalSubtitle .facility-name').textContent"),'鶴の湯温泉');
     assert.ok(await evaluate("document.getElementById('detailList').textContent.includes('最寄り駅')"));

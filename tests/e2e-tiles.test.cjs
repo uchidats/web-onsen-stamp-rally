@@ -48,7 +48,8 @@ test('E2E: background tiles, regional bounds, filters, errors, retry and file gu
       assert.equal(await evaluate(`document.getElementById('mapTileNotice').hidden`),true);
       fs.mkdirSync('scratch/tile-qa',{recursive:true});const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(`scratch/tile-qa/${width}-${pref}.png`,Buffer.from(shot.data,'base64'));
     }
-    const storage=await evaluate('JSON.stringify(localStorage)');
+    // 検索条件は自動保存されるので、それ以外(訪問記録など)が変わらないことを見る
+    const storage=await evaluate('JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(([k])=>k!=="onsen-rally-search-filters-v1")))');
     await evaluate(`document.getElementById('mapStatus').value='visited';document.getElementById('mapStatus').dispatchEvent(new Event('change'))`);
     assert.equal(await evaluate(`document.getElementById('statusSelect').value`),'visited');
     assert.equal(await evaluate(`document.querySelectorAll('#mapCanvas .leaflet-marker-icon').length`),0);
@@ -61,7 +62,7 @@ test('E2E: background tiles, regional bounds, filters, errors, retry and file gu
     await send('Network.setBlockedURLs',{urls:[]});
     await evaluate(`document.getElementById('mapRetryBtn').click()`);
     await waitFor(`document.getElementById('mapRetryBtn').hidden && [...document.querySelectorAll('#mapCanvas img.leaflet-tile')].every(t=>t.complete&&t.naturalWidth===256)`);
-    assert.equal(await evaluate('JSON.stringify(localStorage)'),storage);
+    assert.equal(await evaluate('JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(([k])=>k!=="onsen-rally-search-filters-v1")))'),storage);
     await evaluate(`document.getElementById('mapReset').click()`);
     assert.equal(await evaluate(`document.getElementById('japanMap').hidden`),false);
     assert.equal(await evaluate(`document.getElementById('prefSelect').value`),'');

@@ -37,10 +37,14 @@ async function connect(url) {
 }
 
 async function startBrowser(executable, url) {
+  // ブラウザーはドライブ文字を大文字で返す。小文字(c:)のフォルダーから実行しても下のURL比較が合うようにそろえる。
+  url = url.replace(/^(file:\/\/\/)([a-z])(?=:)/, (_, head, drive) => head + drive.toUpperCase());
   // Every invocation owns a fresh profile and an OS-assigned CDP port. Guest mode
   // prevents Edge's OS sign-in dialog / policy extension welcome tabs taking focus.
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'onsen-e2e-'));
-  const child = spawn(executable, ['--headless=new', '--disable-gpu', '--guest',
+  // Edgeは起動直後に互換設定のため自分を起動し直すことがある。そのとき元のプロセスは終了コード0で終わり、本体が追跡できないまま残る。
+  // Edge自身が起動し直すときに付ける引数を最初から渡し、起動し直しを起こさせない。
+  const child = spawn(executable, ['--headless=new', '--edge-skip-compat-layer-relaunch', '--disable-gpu', '--guest',
     '--disable-extensions', '--disable-sync', '--no-first-run', '--no-default-browser-check',
     `--user-data-dir=${profile}`, '--remote-debugging-port=0', '--remote-allow-origins=*', url],
   { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
@@ -94,6 +98,11 @@ async function startBrowser(executable, url) {
       if (result.exceptionDetails) throw Error('Runtime.evaluate: ' + JSON.stringify(result.exceptionDetails));
       return result.result?.value;
     };
+    // 接続できても、まだ初期の空ページのことがある(localStorageなどが使えない)。目的のページに切り替わるまで待つ。
+    while (await evaluate('location.href').catch(() => null) !== url) {
+      if (Date.now() > deadline) throw Error('Page did not open: ' + url);
+      await delay(50);
+    }
     if (process.env.ONSEN_E2E_TRACE) console.error(JSON.stringify({ event: 'browser-ready', pid: child.pid, port, profile, url }));
     return { ws: client.ws, send: client.send, evaluate, close, pid: child.pid, port, profile };
   } catch (error) { await close(); throw error; }

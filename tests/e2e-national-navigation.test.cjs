@@ -5,6 +5,7 @@ const {spawn}=require('node:child_process');
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const added=Array.from({length:67},(_,i)=>'onsen-'+String(i+1).padStart(3,'0'));
 
+const { inPref } = require('./helpers/public-data.cjs'), AOMORI_MARKERS = inPref('青森県').filter(x => x.coordinateVerified).length;
 test('E2E: national SVG zoom, pan, pinch and selection',async t=>{
  const browser=['C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe','C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'].find(fs.existsSync);
  if(!browser){t.skip('Chrome/Edge not installed');return;}
@@ -75,7 +76,7 @@ test('E2E: national SVG zoom, pan, pinch and selection',async t=>{
    assert.ok(prefPoint,'visible prefecture interior');await click(prefPoint,mobile);assert.equal(await evaluate("document.getElementById('prefSelect').value"),'青森県');
    await evaluate("document.getElementById('resetPref').click()");
    // Keyboard selection remains precise after changing the viewport.
-   await evaluate("document.querySelector('.prefecture[data-pref=\"青森県\"]').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))");assert.equal(await evaluate("document.getElementById('prefSelect').value"),'青森県');await waitFor("document.querySelectorAll('#mapCanvas .onsen-map-marker').length===4");
+   await evaluate("document.querySelector('.prefecture[data-pref=\"青森県\"]').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))");assert.equal(await evaluate("document.getElementById('prefSelect').value"),'青森県');await waitFor(`document.querySelectorAll('#mapCanvas .onsen-map-marker').length===${AOMORI_MARKERS}`);
    await evaluate("document.getElementById('resetPref').click();document.getElementById('japanMapZoomIn').click();document.querySelector('.japan-map-svg-frame').scrollIntoView({block:'center',behavior:'instant'})");
    for(let i=0;i<20;i++)await evaluate("document.getElementById('japanMapZoomIn').click()");assert.equal((await view())[2],125);assert.equal(await evaluate("document.getElementById('japanMapZoomIn').disabled"),true);
    for(let i=0;i<20;i++)await evaluate("document.getElementById('japanMapZoomOut').click()");assert.deepEqual(await view(),[0,0,1000,1000]);assert.equal(await evaluate("document.querySelectorAll('.japan-map-marker').length"),112);
@@ -89,6 +90,6 @@ test('E2E: national SVG zoom, pan, pinch and selection',async t=>{
    for(const file of ['licenses/CDLA-Permissive-2.0.txt','licenses/Apache-2.0.txt','licenses/Foursquare-NOTICE.txt'])assert.ok(await evaluate(`fetch(${JSON.stringify(file)}).then(async r=>r.ok&&(await r.text()).length>1000)`));
    await send('Page.navigate',{url});await waitFor("document.readyState==='complete'&&document.querySelectorAll('.japan-map-marker').length===112");
   }
-  assert.equal(await evaluate('JSON.stringify(localStorage)'),stored,'view never saves or alters visits');await send('Page.reload');await waitFor("document.readyState==='complete'&&!!document.getElementById('japanMapZoomIn')");assert.deepEqual(await view(),await regionView());assert.equal(await evaluate("document.getElementById('totalText').textContent"),'3 / 89 施設');t.diagnostic('PASS: desktop/mobile initial region, whole Japan, buttons, preset, bounded zoom, drag, pinch, wheel policy, exact centers, coast selection, Leaflet, unchanged storage and reload region');
+  assert.equal(await evaluate('JSON.stringify(localStorage)'),stored,'view never saves or alters visits');await send('Page.reload');await waitFor("document.readyState==='complete'&&!!document.getElementById('japanMapZoomIn')");assert.deepEqual(await view(),await regionView());assert.equal(await evaluate("document.getElementById('totalText').textContent"),'3 / 113 施設');t.diagnostic('PASS: desktop/mobile initial region, whole Japan, buttons, preset, bounded zoom, drag, pinch, wheel policy, exact centers, coast selection, Leaflet, unchanged storage and reload region');
  }finally{await session.close();server.closeAllConnections();server.close();}
 });

@@ -6,6 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
+const AOMORI = require('./helpers/public-data.cjs').inPref('青森県').length;
 test('E2E: native prefecture progress disclosure and hidden record updates', async (t) => {
   const edgePath = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
   if (!fs.existsSync(edgePath)) {
@@ -67,12 +68,12 @@ test('E2E: native prefecture progress disclosure and hidden record updates', asy
       // Records update while cards are hidden; opening reveals current values.
       await evaluate("document.querySelector('[data-detail=\"onsen-002\"]').click();document.getElementById('detailStamp').click();document.getElementById('modalClose').click()");
       assert.equal(await evaluate("document.getElementById('prefProgress').open"),false);
-      assert.ok(await evaluate("document.querySelector('.pref[data-pref=\"青森県\"] .fraction').textContent.includes('1 / 4')"));
+      assert.ok(await evaluate(`document.querySelector('.pref[data-pref="青森県"] .fraction').textContent.includes('1 / ${AOMORI}')`));
       await activate('#prefProgress summary');
       await evaluate("document.querySelector('[data-detail=\"onsen-003\"]').click();document.getElementById('detailStamp').click();document.getElementById('modalClose').click()");
       assert.equal(await evaluate("document.getElementById('prefProgress').open"),true);
-      assert.ok(await evaluate("document.querySelector('.pref[data-pref=\"青森県\"] .fraction').textContent.includes('2 / 4')"));
-      assert.equal(await evaluate("document.querySelector('.pref[data-pref=\"青森県\"] .mini i').style.width"),'50%');
+      assert.ok(await evaluate(`document.querySelector('.pref[data-pref="青森県"] .fraction').textContent.includes('2 / ${AOMORI}')`));
+      assert.equal(await evaluate("document.querySelector('.pref[data-pref=\"青森県\"] .mini i').style.width"),Math.round(100*2/AOMORI)+'%');
       assert.equal(await evaluate("document.documentElement.scrollWidth<=innerWidth"),true);
       const shot=await send('Page.captureScreenshot',{format:'png'});
       fs.writeFileSync(`scratch/pref-progress-qa/open-${width}.png`,Buffer.from(shot.data,'base64'));
@@ -85,7 +86,7 @@ test('E2E: native prefecture progress disclosure and hidden record updates', asy
       await send('Page.reload');
       await waitFor("document.readyState==='complete' && !!document.querySelector('#prefgrid .pref')");
       assert.equal(await evaluate("document.getElementById('prefProgress').open"),false);
-      assert.ok(await evaluate("document.querySelector('.pref[data-pref=\"青森県\"] .fraction').textContent.includes('2 / 4')"));
+      assert.ok(await evaluate(`document.querySelector('.pref[data-pref="青森県"] .fraction').textContent.includes('2 / ${AOMORI}')`));
       await evaluate("document.querySelector('#prefProgress summary').focus()");
       await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
       await send('Input.dispatchKeyEvent',{type:'char',key:'Enter',code:'Enter',text:'\r',windowsVirtualKeyCode:13});

@@ -6,6 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
+const { inPref, resultText } = require('./helpers/public-data.cjs'), AOMORI = inPref('青森県');
 test('E2E: production consent, GA4 loading, page view deduplication and app isolation', async (t) => {
   const edgePath = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
   if (!fs.existsSync(edgePath)) {
@@ -76,7 +77,7 @@ test('E2E: production consent, GA4 loading, page view deduplication and app isol
     assert.equal(await evaluate("document.getElementById('modalBg').style.display"),'flex','Closing privacy must preserve the underlying facility detail');
     await evaluate("document.getElementById('modalClose').click()");
     await evaluate("document.querySelector('[data-detail=\"onsen-002\"]').click();document.getElementById('detailStamp').click();document.getElementById('modalClose').click();document.getElementById('search').value='青森';document.getElementById('search').dispatchEvent(new Event('input'))");
-    assert.equal(await evaluate("document.getElementById('resultCount').textContent"),'4 施設 · 4 温泉地');
+    assert.equal(await evaluate("document.getElementById('resultCount').textContent"),resultText(AOMORI));
     const visits=await evaluate("localStorage.getItem('onsen-rally-user-v3')");
     for(const width of [1440,1280,768,390,320]){
       await send('Emulation.setDeviceMetricsOverride',{width,height:1000,deviceScaleFactor:1,mobile:width<400});

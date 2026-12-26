@@ -22,10 +22,10 @@ assert.throws(()=>repo.prepareImport({format:'onsen-stamp-rally-v2',userData:{sc
 const damaged=memory();damaged.setItem(R.KEY,'broken');const bad=R.create(damaged);assert.throws(()=>bad.load());assert.throws(()=>bad.setVisited(bad.empty(),'onsen-001',true));assert.equal(damaged.getItem(R.KEY),'broken');
 const failing=R.create({getItem:()=>null,setItem:()=>{throw Error('quota')}});const original=failing.empty();assert.throws(()=>failing.setVisited(original,'onsen-001',true));assert.deepEqual(original.userData.visits,{});
 // Execute the actual UI rendering with a minimal DOM and persistent storage.
-const elements=new Map();function el(id){if(!elements.has(id))elements.set(id,{value:'',style:{},innerHTML:'',textContent:'',dataset:{},classList:{toggle(){}},querySelectorAll:()=>[],addEventListener(){},scrollIntoView(){}});return elements.get(id)}
+const elements=new Map();function el(id){if(!elements.has(id))elements.set(id,{value:'',style:{},innerHTML:'',textContent:'',dataset:{},options:[],classList:{toggle(){}},querySelectorAll:()=>[],addEventListener(){},scrollIntoView(){}});return elements.get(id)}
 const uiStorage=memory();const window={ONSEN_DATA:data,OnsenRecords:R};const document={getElementById:el,querySelectorAll:()=>[],addEventListener(){}};
-const ui={window,document,localStorage:uiStorage,setTimeout:()=>0,clearTimeout(){},console};
+const ui={URL,window,document,localStorage:uiStorage,setTimeout:()=>0,clearTimeout(){},console};
 const app=fs.readFileSync('app.js','utf8');vm.runInNewContext(app,ui);assert.equal(el('totalText').textContent,'0 / 115 施設');
-let us=R.create(uiStorage);us.setVisited(us.load(),'onsen-001',true);vm.runInNewContext(app,ui);assert.equal(el('totalText').textContent,'1 / 115 施設');assert.match(el('prefgrid').innerHTML,/北海道<\/strong><span class="fraction">1 \/ 1 施設 · 115%/);
+let us=R.create(uiStorage);us.setVisited(us.load(),'onsen-001',true);vm.runInNewContext(app,ui);assert.equal(el('totalText').textContent,'1 / 115 施設');const hokkaido=data.filter(x=>x.prefecture==='北海道').length;assert.ok(el('prefgrid').innerHTML.includes('北海道</strong><span class="fraction">1 / '+hokkaido+' 施設 · '+Math.round(100/hokkaido)+'%'));
 el('statusSelect').value='visited';vm.runInNewContext(app,ui);assert.equal(el('resultCount').textContent,'1 施設 · 1 温泉地');
 console.log('PASS: public data, IDs, fresh start, persistence, reload, prefectures, filters, v2 roundtrip, 45 legacy visits, overrides, invalid files, safety copy, storage failure');

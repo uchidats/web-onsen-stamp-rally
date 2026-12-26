@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
+const { inPref } = require('./helpers/public-data.cjs'), AOMORI = inPref('青森県').length, AOMORI_MARKERS = inPref('青森県').filter(x => x.coordinateVerified).length;
 test('Map help opens, closes and preserves legends and prefecture navigation at three widths', async t => {
   const browser = await require('./helpers/browser.cjs').startBrowser(
     'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
@@ -60,12 +61,12 @@ test('Map help opens, closes and preserves legends and prefecture navigation at 
     fs.writeFileSync(path.join(browser.profile, `map-help-${width}-closed.png`), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
     // Exercise the existing prefecture handler; no gesture or remote tile E2E.
     await evaluate('document.querySelector(\'.prefecture[data-pref="青森県"]\').dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}))');
-    await waitFor('!document.getElementById("prefectureMap").hidden && document.querySelectorAll("#mapCanvas .onsen-map-marker").length===4');
+    await waitFor(`!document.getElementById("prefectureMap").hidden && document.querySelectorAll("#mapCanvas .onsen-map-marker").length===${AOMORI_MARKERS}`);
     assert.equal(await evaluate('document.getElementById("prefSelect").value'), '青森県');
     assert.equal(await evaluate('document.getElementById("japanMap").hidden'), true);
     assert.equal(await evaluate('document.getElementById("mapHeading").textContent'), '青森県の温泉マップ');
-    assert.equal(await evaluate('[...document.querySelectorAll("#cards .card")].length'), 4);
-    assert.equal(await evaluate('document.getElementById("mapCount").textContent'), '表示 4施設 / 座標確認済み 4施設');
+    assert.equal(await evaluate('[...document.querySelectorAll("#cards .card")].length'), AOMORI);
+    assert.equal(await evaluate('document.getElementById("mapCount").textContent'), `表示 ${AOMORI}施設 / 座標確認済み ${AOMORI_MARKERS}施設`);
     assert.equal(await evaluate('document.getElementById("mapCount").getClientRects().length'), 0);
     assert.equal(await evaluate('document.querySelectorAll(".map-bottom").length'), 0);
     assert.equal(await evaluate('document.querySelectorAll("#japanMap a[href*=fixthemap],#prefectureMap a[href*=fixthemap]").length'), 0);

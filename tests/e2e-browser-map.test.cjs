@@ -6,6 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
+const { inPref, resultText, prefectures } = require('./helpers/public-data.cjs'), AOMORI = inPref('青森県');
 test('E2E: Edge browser map interaction, synchronization, and accessibility', async (t) => {
   const edgePath = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
   if (!fs.existsSync(edgePath)) {
@@ -77,7 +78,7 @@ test('E2E: Edge browser map interaction, synchronization, and accessibility', as
       assert.equal(layout.overflow, false, `${width}px: no horizontal overflow`);
       assert.equal(layout.stacked, true, `${width}px: cards below map`);
       assert.equal(layout.rendered, true, `${width}px: all 47 prefecture shapes are rendered (they may extend beyond the initial view)`);
-      assert.deepEqual(layout.markers, { count: true, projected: true, reachable: true, nearPref: true }, `${width}px: 89 markers use the shared projection, lie in the pannable area and near their own prefecture`);
+      assert.deepEqual(layout.markers, { count: true, projected: true, reachable: true, nearPref: true }, `${width}px: all markers use the shared projection, lie in the pannable area and near their own prefecture`);
       assert.equal(layout.separated, true, `${width}px: Hokkaido and Kyushu must not overlap`);
       assert.equal(layout.columns, width === 320 ? 1 : width === 390 ? 2 : width === 768 ? 3 : 4);
       const screenshot = await send('Page.captureScreenshot', { format: 'png' });
@@ -103,8 +104,8 @@ test('E2E: Edge browser map interaction, synchronization, and accessibility', as
       })()
     `);
     assert.equal(initStats.total, 47, '47 prefectures must be present on SVG map');
-    assert.equal(initStats.empty, 33, '33 prefectures without facilities must be status-empty');
-    assert.equal(initStats.zero, 12, '12 prefectures with facilities must be status-zero initially');
+    assert.equal(initStats.empty, 47 - prefectures.length, 'prefectures without facilities must be status-empty');
+    assert.equal(initStats.zero, prefectures.length, 'prefectures with facilities must be status-zero initially');
 
     // 2. Click Aomori prefecture -> selects map and syncs card
     const selectAomori = await evaluate(`
@@ -163,10 +164,10 @@ test('E2E: Edge browser map interaction, synchronization, and accessibility', as
     assert.ok(point, 'Aomori must have a painted, hit-testable surface');
     await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point });
     const tooltip = await evaluate(`document.getElementById('japanMapTooltip').textContent`);
-    assert.ok(tooltip.includes('青森県') && tooltip.includes('0 / 4') && tooltip.includes('0%'));
+    assert.ok(tooltip.includes('青森県') && tooltip.includes(`0 / ${AOMORI.length}`) && tooltip.includes('0%'));
     await send('Input.dispatchMouseEvent', { type: 'mousePressed', ...point, button: 'left', clickCount: 1 });
     await send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...point, button: 'left', clickCount: 1 });
-    assert.equal(await evaluate(`document.getElementById('resultCount').textContent`), '4 施設 · 4 温泉地');
+    assert.equal(await evaluate(`document.getElementById('resultCount').textContent`), resultText(AOMORI));
 
     await send('Emulation.setDeviceMetricsOverride', {
       width: 390, height: 1500, deviceScaleFactor: 1, mobile: true
@@ -179,18 +180,18 @@ test('E2E: Edge browser map interaction, synchronization, and accessibility', as
     await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [touchPoint] });
     await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     assert.equal(await evaluate(`document.querySelector('.pref[data-pref="北海道"]').classList.contains('selected')`), true);
-    assert.equal(await evaluate(`document.getElementById('resultCount').textContent`), '1 施設 · 1 温泉地');
+    assert.equal(await evaluate(`document.getElementById('resultCount').textContent`), resultText(inPref('北海道')));
 
     await evaluate(`document.getElementById('resetPref').click();document.getElementById('regional-progress').scrollIntoView();document.querySelector('.prefecture[data-code="10"]').focus()`);
     await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
     await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
     assert.equal(await evaluate(`document.querySelector('.prefecture[data-code="10"]').getAttribute('aria-pressed')`), 'true');
-    assert.equal(await evaluate(`document.getElementById('resultCount').textContent`), '8 施設 · 6 温泉地');
+    assert.equal(await evaluate(`document.getElementById('resultCount').textContent`), resultText(inPref('群馬県')));
 
     // Iwate facilities remain individual at the regional zoom on desktop and mobile.
     await evaluate("document.getElementById('resetPref').click();document.getElementById('prefSelect').value='岩手県';document.getElementById('prefSelect').dispatchEvent(new Event('change'))");
     for (let attempt = 0; attempt < 50; attempt++) {
-      if (await evaluate("document.querySelectorAll('#mapCanvas .onsen-map-marker').length === 4")) break;
+      if (await evaluate(`document.querySelectorAll('#mapCanvas .onsen-map-marker').length === ${inPref('岩手県').filter(x => x.coordinateVerified).length}`)) break;
       await new Promise(r => setTimeout(r, 100));
     }
     for (const width of [1280, 390]) {
@@ -226,13 +227,13 @@ test('E2E: Edge browser map interaction, synchronization, and accessibility', as
       await new Promise(r=>setTimeout(r,100));
     }
     assert.equal(await evaluate(`document.getElementById('japanMap').hidden && !document.getElementById('prefectureMap').hidden`),true);
-    assert.equal(await evaluate(`document.getElementById('mapCount').textContent.includes('表示 4施設')`),true);
+    assert.equal(await evaluate(`document.getElementById('mapCount').textContent.includes('表示 ${AOMORI.length}施設')`),true);
     for(const width of [1440,768,390,320]){
       await send('Emulation.setDeviceMetricsOverride',{width,height:1000,deviceScaleFactor:1,mobile:width<400});
       await new Promise(r=>setTimeout(r,150));
       assert.equal(await evaluate(`document.documentElement.scrollWidth<=innerWidth`),true);
       assert.ok(await evaluate(`document.querySelectorAll('#mapCanvas .onsen-map-marker.is-unvisited').length>0`));
-      assert.equal(await evaluate(`document.getElementById('mapCount').textContent.includes('表示 4施設')`),true);
+      assert.equal(await evaluate(`document.getElementById('mapCount').textContent.includes('表示 ${AOMORI.length}施設')`),true);
       const shot = await send('Page.captureScreenshot', {format:'png'});
       fs.writeFileSync(`scratch/map-screenshots/unified-${width}.png`,Buffer.from(shot.data,'base64'));
     }
@@ -247,7 +248,9 @@ test('E2E: Edge browser map interaction, synchronization, and accessibility', as
     await evaluate(`document.getElementById('clearFilter').click()`);
     for(const pref of await evaluate(`JapanPrefMap.PREFECTURES.map(p=>p.name)`)){
       await evaluate(`document.querySelector('.prefecture[data-pref="${pref}"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))`);
-      assert.equal(await evaluate(`document.getElementById('prefSelect').value`),pref);
+      // 選択欄にあるのは施設のある県だけ。施設のない県を地図で選ぶと、選択欄は空のまま0件に絞り込まれる
+      assert.equal(await evaluate(`document.getElementById('prefSelect').value`),prefectures.includes(pref)?pref:'');
+      assert.equal(await evaluate(`document.getElementById('resultCount').textContent`),resultText(inPref(pref)));
       assert.equal(await evaluate(`document.getElementById('mapHeading').textContent`),pref+'の温泉マップ');
       await evaluate(`document.getElementById('mapReset').click()`);
       assert.equal(await evaluate(`document.getElementById('japanMap').hidden`),false);
@@ -259,12 +262,13 @@ test('E2E: Edge browser map interaction, synchronization, and accessibility', as
     // Hero copy: force each random bucket on a real reload, then test normal reloads.
     fs.mkdirSync('scratch/hero-screenshots', { recursive: true });
     const copies = await evaluate('OnsenHeroCopy.candidates()');
+    const WINTER = '乳白の湯、湯けむりと雪景色のシンフォニー。'; // 12〜2月だけの長い見出し。スマホでは3行になり、ボタンはその1行分だけ下がる
     const visitStorageBefore = await evaluate('JSON.stringify(localStorage)');
     for (const width of [1440, 1280, 768, 390, 320]) {
       await send('Emulation.setDeviceMetricsOverride', {
         width, height: 1000, deviceScaleFactor: 1, mobile: width <= 390
       });
-      let buttonTop;
+      let buttonTop, gap;
       for (let i = 0; i < copies.length; i++) {
         const injection = await send('Page.addScriptToEvaluateOnNewDocument', {
           source: `Math.random = () => ${(i + .5) / copies.length}; try { sessionStorage.removeItem('onsen-hero-copy-ja'); } catch {}`
@@ -288,6 +292,7 @@ test('E2E: Edge browser map interaction, synchronization, and accessibility', as
               return r.left >= box.left && r.right <= box.right + 1 && r.bottom <= box.bottom + 1;
             }),
             buttonTop: document.querySelector('.hero-actions').getBoundingClientRect().top,
+            height: box.height,
             heading: document.querySelector('.hero h1').textContent,
             singleCopy: document.querySelectorAll('#heroCopy').length === 1 && copy.tagName === 'H1' && !document.querySelector('.hero-subcopy'),
             lineHeight: parseFloat(getComputedStyle(copy).lineHeight),
@@ -300,8 +305,12 @@ test('E2E: Edge browser map interaction, synchronization, and accessibility', as
         assert.equal(hero.heading, copies[i]);
         assert.equal(hero.singleCopy, true, 'Random copy must appear only in the main heading');
         if (width >= 768) assert.ok(hero.phraseHeight <= hero.lineHeight + 1, 'Desktop phrases must fit on one line');
-        if (buttonTop !== undefined) assert.ok(Math.abs(hero.buttonTop - buttonTop) < 1, `${width}px copy ${i + 1}: button top ${hero.buttonTop} should match ${buttonTop}`);
-        buttonTop = hero.buttonTop;
+        const longer = width <= 390 && copies[i] === WINTER;
+        assert.ok(hero.height <= hero.lineHeight * (longer ? 3 : 2) + 1, `${width}px copy ${i + 1}: heading lines`);
+        if (gap !== undefined) assert.ok(Math.abs(hero.buttonTop - hero.height - gap) < 1, `${width}px copy ${i + 1}: space below the heading`);
+        gap = hero.buttonTop - hero.height;
+        if (buttonTop !== undefined && !longer) assert.ok(Math.abs(hero.buttonTop - buttonTop) < 1, `${width}px copy ${i + 1}: button top ${hero.buttonTop} should match ${buttonTop}`);
+        if (!longer) buttonTop = hero.buttonTop;
         const screenshot = await send('Page.captureScreenshot', { format: 'png' });
         fs.writeFileSync(`scratch/hero-screenshots/hero-${width}-${i + 1}.png`, Buffer.from(screenshot.data, 'base64'));
       }
@@ -321,7 +330,7 @@ test('E2E: Edge browser map interaction, synchronization, and accessibility', as
     }
     assert.equal(await evaluate('JSON.stringify(localStorage)'), visitStorageBefore, 'Hero must preserve visit storage');
     await evaluate(`document.getElementById('search').value = '青森'; document.getElementById('search').dispatchEvent(new Event('input'))`);
-    assert.equal(await evaluate(`document.getElementById('resultCount').textContent`), '4 施設 · 4 温泉地');
+    assert.equal(await evaluate(`document.getElementById('resultCount').textContent`), resultText(AOMORI));
 
     ws.close();
   } finally {

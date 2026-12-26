@@ -10,7 +10,7 @@ const gensei=x=>ctx.window.ONSEN_GENSEI.certifiedBaths(ctx.window.ONSEN_KAKENAGA
 function boot(ids=[],rows=data){
   const saved=new Map(),storage={getItem:k=>saved.get(k)||null,setItem:(k,v)=>saved.set(k,v)},repo=OnsenRecords.create(storage);
   let state=repo.load();for(const id of ids)state=repo.setVisited(state,id,true);
-  const els=new Map(),el=id=>{if(!els.has(id))els.set(id,{value:'',style:{},innerHTML:'',textContent:'',dataset:{},hidden:false,classList:{toggle(){}},querySelectorAll:()=>[],addEventListener(){}});return els.get(id)};
+  const els=new Map(),el=id=>{if(!els.has(id))els.set(id,{value:'',style:{},innerHTML:'',textContent:'',dataset:{},options:[],hidden:false,classList:{toggle(){}},querySelectorAll:()=>[],addEventListener(){}});return els.get(id)};
   const window={ONSEN_DATA:rows,OnsenRecords,ONSEN_KAKENAGASHI:ctx.window.ONSEN_KAKENAGASHI,ONSEN_GENSEI:ctx.window.ONSEN_GENSEI};
   const start=()=>vm.runInNewContext(code,{URL,window,document:{getElementById:el,querySelectorAll:()=>[],addEventListener(){}},localStorage:storage,setTimeout:()=>0,clearTimeout(){}});
   start();return {el,start,saved,host:window.OnsenHost};
@@ -33,9 +33,10 @@ test('Achievement scopes count facility IDs, retired listings, kakenagashi, and 
     for(const [scope,rows] of [['all',data],['chi',chiRows],['kake',kakeRows],['gensei',genseiRows]]){
       check(ui,scope,rows.filter(x=>ids.includes(x.id)).length,rows.length);
     }
-    const stored=JSON.stringify([...ui.saved]);ui.el('search').value='乳頭温泉郷';ui.el('prefSelect').value='秋田県';
+    const records=()=>JSON.stringify([...ui.saved].filter(([k])=>k!=='onsen-rally-search-filters-v1')),stored=records(); // 検索条件は自動保存されるので、訪問記録だけを比べる
+    ui.el('search').value='乳頭温泉郷';ui.el('prefSelect').value='秋田県';
     ui.host.setState(ui.host.getState());
-    assert.equal(ui.el('search').value,'乳頭温泉郷');assert.equal(ui.el('prefSelect').value,'秋田県');assert.equal(JSON.stringify([...ui.saved]),stored);
+    assert.equal(ui.el('search').value,'乳頭温泉郷');assert.equal(ui.el('prefSelect').value,'秋田県');assert.equal(records(),stored);
   }
 });
 

@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
+const { visible } = require('./helpers/public-data.cjs');
 test('Progress heading fit desktop and narrow phones', async t => {
   const browser = await require('./helpers/browser.cjs').startBrowser(
     'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
@@ -57,7 +58,7 @@ test('Progress heading fit desktop and narrow phones', async t => {
     assert.equal(layout.cardCount, 4);
     assert.equal(layout.panelFits, true);
     assert.equal(layout.overlap, width < 400 ? 24 : 30);
-    assert.equal(layout.percent, '23.6%');
+    assert.equal(layout.percent, (17 / visible.length * 100).toFixed(1) + '%');
     assert.deepEqual(layout.labels, ['全施設', '♨地・温泉', '源泉かけ流し', '源生の湯']);
     assert.equal(layout.cardsPlain, true);
     assert.equal(layout.columns, width === 1280 ? 4 : 2);

@@ -161,5 +161,6 @@ test('E2E: spring marker touch tolerance (single facility, close facilities, mou
   }
   fs.mkdirSync('scratch/spring-marker-qa', { recursive: true });
   fs.writeFileSync('scratch/spring-marker-qa/tap-results.json', JSON.stringify(report, null, 2));
-  assert.equal(await evaluate('JSON.stringify(localStorage)'), '{}');
+  // 検索条件は自動保存されるので、それ以外(訪問記録など)が変わらないことを見る
+  assert.equal(await evaluate('JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(([k])=>k!=="onsen-rally-search-filters-v1")))'), '{}');
 });

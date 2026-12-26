@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
 
+const { inPref } = require('./helpers/public-data.cjs'), AOMORI_MARKERS = inPref('青森県').filter(x => x.coordinateVerified).length;
 test('Shared map zoom controls fit and work at desktop and phone widths', async t => {
   const server = http.createServer((req, res) => {
     const file = path.resolve('.' + new URL(req.url, 'http://localhost').pathname);
@@ -98,7 +99,7 @@ test('Shared map zoom controls fit and work at desktop and phone widths', async 
     assert.equal(await evaluate("document.getElementById('modalBg').style.display"), 'flex');
     assert.equal(await evaluate("document.getElementById('modalSubtitle').textContent.includes('黄金崎不老ふ死温泉')"), true);
     await evaluate("document.getElementById('modalClose').click();document.querySelector('.prefecture[data-pref=\"青森県\"]').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))");
-    await wait("document.querySelectorAll('#mapCanvas .onsen-map-marker').length===4");
+    await wait(`document.querySelectorAll('#mapCanvas .onsen-map-marker').length===${AOMORI_MARKERS}`);
     assert.equal(await evaluate("(()=>{const b=document.getElementById('mapReset').getBoundingClientRect(),h=document.querySelector('#prefectureMap > .heading').getBoundingClientRect();return Math.abs(b.right-h.right)<1})()"), true);
     assert.deepEqual(await style('.leaflet-control-zoom-in'), nationalStyle);
     assert.deepEqual(await evaluate("(()=>{const s=getComputedStyle(document.querySelector('.leaflet-control-zoom'));return [s.border,s.borderRadius,s.padding,s.backgroundColor]})()"), nationalGroup);
@@ -111,7 +112,7 @@ test('Shared map zoom controls fit and work at desktop and phone widths', async 
     await wait(`qaMap.getZoom()===${zoom} && !qaMap._animatingZoom`);
     const restored = await evaluate('({lat:qaMap.getCenter().lat,lng:qaMap.getCenter().lng})');
     assert.ok(Math.abs(restored.lat-center.lat)<.01 && Math.abs(restored.lng-center.lng)<.01);
-    assert.equal(await evaluate("(()=>{const layers=[];qaMap.eachLayer(l=>{if(l.getLatLng&&l.options.title)layers.push(l)});return layers.length===4&&layers.every(l=>{const x=ONSEN_DATA.find(x=>l.options.title.startsWith(x.facility+'・'));const p=l.getLatLng();return x&&p.lat===x.latitude&&p.lng===x.longitude})})()"), true);
+    assert.equal(await evaluate(`(()=>{const layers=[];qaMap.eachLayer(l=>{if(l.getLatLng&&l.options.title)layers.push(l)});return layers.length===${AOMORI_MARKERS}&&layers.every(l=>{const x=ONSEN_DATA.find(x=>l.options.title.startsWith(x.facility+'・'));const p=l.getLatLng();return x&&p.lat===x.latitude&&p.lng===x.longitude})})()`), true);
     assert.equal(await evaluate("(()=>{const c=document.getElementById('mapCanvas').getBoundingClientRect();return [...document.querySelectorAll('#mapCanvas .onsen-map-marker')].every(e=>{const r=e.getBoundingClientRect();return r.right>c.left&&r.left<c.right&&r.bottom>c.top&&r.top<c.bottom})})()"), true);
     await evaluate("document.getElementById('prefectureMap').scrollIntoView({block:'start',behavior:'instant'})");
     await shot('prefecture-controls-' + width);

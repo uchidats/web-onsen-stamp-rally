@@ -49,14 +49,14 @@ test('E2E: close markers select their own facility on desktop and touch', async 
         await evaluate("document.getElementById('mapCanvas').scrollIntoView()");
         await new Promise(r=>setTimeout(r,400));
         const regionalZoom=await evaluate('qaMap.getZoom()');
-        for(const zoom of [regionalZoom,regionalZoom+2,Math.min(regionalZoom+5,17)]){
+        const closest=Math.min(regionalZoom+5,17);
+        for(const zoom of [regionalZoom,regionalZoom+2,closest]){
           const coords=await evaluate(`ONSEN_DATA.filter(x=>${JSON.stringify(ids)}.includes(x.id)).map(x=>[x.latitude,x.longitude])`);
           await evaluate(`qaMap.setView(L.latLngBounds(${JSON.stringify(coords)}).getCenter(),${zoom},{animate:false});void 0`);
           // Keep each facility in the viewport at close zoom, preserving actual coordinates.
           for(const id of [...ids,ids[0],ids[1],ids[0]]){
-            await evaluate(`(() => {qaMap.closePopup();const x=ONSEN_DATA.find(x=>x.id===${JSON.stringify(id)});qaMap.panTo([x.latitude,x.longitude],{animate:false});})()`);
-            await waitFor("!document.querySelector('.onsen-popup')");
-            // Popup auto-pan and touch zoom transitions must finish before measuring pixels.
+            await evaluate(`(() => {const x=ONSEN_DATA.find(x=>x.id===${JSON.stringify(id)});qaMap.panTo([x.latitude,x.longitude],{animate:false});})()`);
+            // Touch zoom transitions must finish before measuring pixels.
             await new Promise(r=>setTimeout(r,400));
             const point=await evaluate(`(() => {
               const marker=document.querySelector('.onsen-map-marker[data-onsen-id="${id}"]');
@@ -70,17 +70,21 @@ test('E2E: close markers select their own facility on desktop and touch', async 
               if(!p)return null;
               return {...p,hitId:document.elementFromPoint(p.x,p.y)?.closest('.onsen-map-marker')?.dataset.onsenId,iconWidth:marker.getBoundingClientRect().width,dotWidth:dot.width,iconPointer:getComputedStyle(marker).pointerEvents,dotPointer:getComputedStyle(marker.querySelector('span')).pointerEvents};
             })()`);
+            // 広域では隣の施設の円に完全に隠れることがある(施設が密集する温泉地)。その場合は拡大で必ず選べることを確かめる
+            if(!point&&zoom<closest){results.push({width,zoom,id,covered:true});continue;}
             assert.ok(point, `${width}px zoom ${zoom}: ${id} has a visible part of its circle`);
             assert.equal(point.hitId,id,`${width}px zoom ${zoom}: visible circle must receive its own pointer ${JSON.stringify(point)}`);
             const {x,y}=point;
             if(width===390){await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
             else{await send('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',clickCount:1});}
-            await waitFor("!!document.querySelector('.onsen-popup')");
+            await waitFor("document.getElementById('modalBg').style.display==='flex'");
             const facility=await evaluate(`ONSEN_DATA.find(x=>x.id==='${id}').facility`);
-            assert.equal(await evaluate("document.querySelector('.onsen-popup > div').textContent"),facility);
+            assert.equal(await evaluate("document.querySelector('#modalSubtitle .facility-name').textContent"),facility);
+            assert.equal(await evaluate("!!document.querySelector('.leaflet-popup, #mapNearbyChoices')"),false,'the marker opens its own detail, not a popup or a chooser');
+            await evaluate("document.getElementById('modalClose').click()");
             const error=await evaluate(`(() => {const x=ONSEN_DATA.find(x=>x.id==='${id}'),p=qaMap.latLngToContainerPoint([x.latitude,x.longitude]),r=document.querySelector('.onsen-map-marker[data-onsen-id="${id}"] span').getBoundingClientRect(),b=document.getElementById('mapCanvas').getBoundingClientRect();return Math.hypot(r.left+r.width/2-b.left-p.x,r.top+r.height/2-b.top-p.y)})()`);
             assert.ok(error<1.5,'Circle stays at its original coordinate');
-            results.push({width,zoom,id,facility,hitId:point.hitId,popup:true,pixelError:error});
+            results.push({width,zoom,id,facility,hitId:point.hitId,detail:true,pixelError:error});
           }
         }
       }
