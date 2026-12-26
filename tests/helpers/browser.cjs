@@ -52,7 +52,7 @@ async function startBrowser(executable, url) {
   child.stderr.on('data', chunk => { stderr = (stderr + chunk).slice(-8000); });
   child.on('error', error => { spawnError = error; });
   const exited = new Promise(resolve => child.once('exit', resolve));
-  let port;
+  let port, browserPath;
   async function close() {
     if (closing) return closing;
     closing = (async () => {
@@ -78,8 +78,9 @@ async function startBrowser(executable, url) {
       if (child.exitCode !== null) throw Error('Browser exited before CDP startup: ' + stderr);
       const activePort = path.join(profile, 'DevToolsActivePort');
       // Windowsでは起動直後のブラウザーがこのファイルを掴んでいてEBUSYになることがある。読めるまで待つ(それ以外のエラーは投げ、読めないままなら下の期限切れでエラーになる)。
-      try { if (fs.existsSync(activePort)) port = Number(fs.readFileSync(activePort, 'utf8').split('\n')[0]); } catch (error) { if (error.code !== 'EBUSY' && error.code !== 'EPERM') throw error; }
-      if (port) {
+      // 1行目がポート番号、2行目がブラウザー全体を操作する接続先。両方そろうまで待つ。
+      try { if (fs.existsSync(activePort)) { const lines = fs.readFileSync(activePort, 'utf8').split('\n'); port = Number(lines[0]); browserPath = (lines[1] || '').trim(); } } catch (error) { if (error.code !== 'EBUSY' && error.code !== 'EPERM') throw error; }
+      if (port && browserPath) {
         try {
           const response = await fetch(`http://127.0.0.1:${port}/json`, { signal: AbortSignal.timeout(1000) });
           page = (await response.json()).find(p => p.type === 'page' && p.url === url);
@@ -89,8 +90,8 @@ async function startBrowser(executable, url) {
       await delay(100);
     }
     if (!page) throw Error('Browser startup timeout: ' + JSON.stringify({ pid: child.pid, port, profile, stderr }));
-    const version = await (await fetch(`http://127.0.0.1:${port}/json/version`, { signal: AbortSignal.timeout(2000) })).json();
-    control = await connect(version.webSocketDebuggerUrl);
+    // 接続先を /json/version に問い合わせない。PCが混んでいると時間切れになり、内容の無いエラー(error: '')でテストがたまに失敗した。
+    control = await connect(`ws://127.0.0.1:${port}${browserPath}`);
     client = await connect(page.webSocketDebuggerUrl);
     await client.send('Page.bringToFront');
     const evaluate = async expression => {
