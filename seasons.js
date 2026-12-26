@@ -9,8 +9,9 @@
 //   text       画面に出す営業期間の文。year の施設で省略したときは「冬も営業」
 //   winter     冬(12〜3月)の行き方。時刻は変わるので書かない
 //   url, by    根拠のページと、その呼び名。省略時は data.js の officialUrl と「公式サイト」
+//   winterUrl, winterBy  冬の行き方の根拠が営業期間と違うページ(バス会社・自治体など)のときだけ、2つとも書く
 // 宿泊者だけが入れるかどうかは、data.js の bathing(「宿泊のみ」など)で判断する。
-// 調査の詳細は docs/tohoku-transport.md と docs/season-research.md。
+// 調査の詳細は docs/tohoku-transport.md、docs/mountain-transport.md、docs/season-research.md。
 window.ONSEN_SEASONS_CHECKED_AT = '2026-12-26';
 window.ONSEN_SEASONS = {
   'onsen-001': { year: true }, // 知内温泉旅館(無休)
@@ -53,10 +54,10 @@ window.ONSEN_SEASONS = {
   'onsen-038': { open: ['04-25', '11-25'], approx: true, text: '4月下旬〜11月下旬' }, // 旅館二階堂
   'onsen-039': { year: true }, // 御宿 万葉亭
   'onsen-040': { year: true }, // 明賀屋本館
-  'onsen-041': { year: true }, // 加仁湯
-  'onsen-042': { year: true }, // 八丁の湯
+  'onsen-041': { year: true, winter: '鬼怒川温泉駅から日光市営バスで終点「女夫渕」へ約1時間35分（冬も毎日運行）。そこから宿の送迎バス約25分。日帰りは予約制の送迎付きプランを利用。', url: 'http://www.naf.co.jp/kaniyu/traffic.stm' }, // 加仁湯
+  'onsen-042': { year: true, winter: '鬼怒川温泉駅から日光市営バスで終点「女夫渕」へ約1時間35分（冬も毎日運行）。そこから宿の無料送迎バス（予約制）。', url: 'https://www.8tyo-no-yu.co.jp/access/' }, // 八丁の湯
   'onsen-043': { year: true }, // 秘湯の宿 元泉館
-  'onsen-044': { year: true, text: '年中無休（設備改修の休みあり）', url: 'https://www.shikanoyu.jp/time-charge/' }, // 那須 鹿の湯
+  'onsen-044': { year: true, text: '年中無休（設備改修の休みあり）', winter: '那須塩原駅（約50分）か黒磯駅（約35分）から関東自動車バスで「那須湯本温泉」へ。土日祝も運行。', url: 'https://www.shikanoyu.jp/time-charge/', winterUrl: 'https://www.kantobus.co.jp/topics/topics.php?id=1539', winterBy: '関東自動車' }, // 那須 鹿の湯
   'onsen-045': { year: true, closed: [['2027-01-11', '2027-01-14']], text: '冬も営業（火〜木曜を中心に休館あり。2027年1月11〜14日は休館）' }, // 大黒屋
   'onsen-046': { year: true }, // 汪泉閣
   'onsen-047': { year: true }, // 長寿館
@@ -64,12 +65,12 @@ window.ONSEN_SEASONS = {
   'onsen-049': { year: true }, // 積善館
   'onsen-050': { year: true }, // 大阪屋旅館
   'onsen-051': { year: true }, // 大滝乃湯
-  'onsen-052': { year: true }, // 日進館
+  'onsen-052': { year: true, winter: '万座・鹿沢口駅から西武観光バスで「万座バスターミナル」へ約40分（土日祝も運行）。そこから宿の送迎バス。軽井沢駅からの送迎付き宿泊プラン（予約制）もあり。', url: 'https://www.manza.co.jp/access/' }, // 日進館
   'onsen-053': { year: true, text: '冬も営業（月・火曜定休）' }, // 湯宿 三河屋
   'onsen-054': { year: true, winter: '佐久平駅・小諸駅からJRバスで「高峰マウンテンリゾート」へ。そこから宿の雪上車（前日までに予約）。', url: 'https://www.takamine.co.jp/access/' }, // ランプの宿高峰温泉
   'onsen-055': { year: true }, // 中棚荘
   'onsen-056': { year: true }, // 奈良屋旅館
-  'onsen-057': { year: true }, // 湯元齋藤旅館
+  'onsen-057': { year: true, winter: '新島々駅からアルピコ交通バス「白骨温泉」行き約1時間25分（1日2本。冬ダイヤは2027年4月16日まで）。', winterUrl: 'https://www.alpico.co.jp/traffic/local/kamikochi/norikura_shirahone_winter/', winterBy: 'アルピコ交通' }, // 湯元齋藤旅館
   'onsen-058': { year: true }, // 七草の湯
   'onsen-059': { year: true, text: '冬も営業（不定休）' }, // 神乃湯
   'onsen-060': { year: true, text: '冬も営業（平日を中心に休館日あり）', url: 'https://chitose.tv/note/closed_day/' }, // ひなの宿ちとせ
@@ -81,9 +82,9 @@ window.ONSEN_SEASONS = {
   // みくりが池: 開始日の公表が見当たらない。2026年4月19日に宿で催しがあったことから、この日を目安にした
   'onsen-066': { open: ['04-19', '11-25'], approx: true, text: '冬は休業（2026年は11月25日に営業終了。6月中旬〜下旬に約2週間の休館予定）', url: 'https://www.mikuri.com/information/357' },
   'onsen-067': { year: true, winter: '黒部宇奈月温泉駅から無料送迎バス（予約制）。', url: 'https://www.ogawaonsen.co.jp/access/' }, // ホテルおがわ
-  'onsen-068': { year: true, text: '冬も営業（火曜休館）' }, // 不老閣
-  'onsen-069': { year: true, text: '冬も営業（火・木・金曜定休）' }, // 白根館
-  'onsen-070': { year: true }, // 山本館
+  'onsen-068': { year: true, text: '冬も営業（火曜休館）', winter: '韮崎駅から山梨交通バス「増富温泉郷」行き約1時間。土日祝も運行。', winterUrl: 'https://www.city.hokuto.yamanashi.jp/docs/1310.html', winterBy: '北杜市' }, // 不老閣
+  'onsen-069': { year: true, text: '冬も営業（火・木・金曜定休）', winter: '下部温泉駅からはやかわ乗合バス「奈良田温泉」行き約1時間10分（土日祝も運行・1日4本）。大雨や大雪で運休することあり。', winterUrl: 'https://www.town.hayakawa.yamanashi.jp/people/taffic.html', winterBy: '早川町' }, // 白根館
+  'onsen-070': { year: true, winter: '長野原草津口駅からJRバス関東「草津温泉」行き約25分（毎日運行）。14時以降はバスターミナルから宿の送迎あり。', winterUrl: 'https://www.jrbuskanto.co.jp/jwp/bus_etc/timetable', winterBy: 'JRバス関東' }, // 山本館
   'onsen-071': { year: true, text: '通年営業（日帰り入浴は不定休）', url: 'https://www.hitou.or.jp/provider/detail?providerId=720', by: '日本秘湯を守る会' }, // 川端の宿 湯本館
   'onsen-072': { year: true }, // 野天風呂 山の家(年中無休)
   'onsen-073': { year: true }, // 観音温泉(年中無休)
@@ -92,7 +93,7 @@ window.ONSEN_SEASONS = {
   'onsen-076': { year: true, closed: [['2027-01-01', '2027-01-01']], text: '冬も営業（入浴は土日祝のみ。1月1日は休館）' }, // 東海館
   'onsen-077': { year: true, text: '通年営業', url: 'https://www.mapple.net/spot/22013992/', by: 'まっぷる' }, // ケイズハウス伊東温泉
   'onsen-078': { open: [['03-15', '05-05'], ['06-25', '10-18']], approx: true, text: '春（3月中旬〜5月5日）と、夏〜秋（6月下旬頃〜10月20日頃）。春は車道が通行止め' }, // 白馬岳蓮華温泉ロッジ
-  'onsen-079': { year: true }, // 湯元 凌雲閣
+  'onsen-079': { year: true, winter: '上富良野駅から町営バス十勝岳線約45分、「十勝岳温泉凌雲閣」下車（1日3本・元日は運休）。悪天候で途中折り返しになることあり。', winterUrl: 'https://www.town.kamifurano.hokkaido.jp/index.php?id=1522', winterBy: '上富良野町' }, // 湯元 凌雲閣
   'onsen-081': { year: true }, // 東北温泉(年中無休)
   'onsen-082': { year: true }, // ニュー温泉閣ホテル
   'onsen-083': { year: true, closed: [['2027-01-25', '2027-01-26']] }, // 黄金の湯 松代荘
@@ -100,21 +101,21 @@ window.ONSEN_SEASONS = {
   'onsen-085': { year: true, closed: [['2027-01-03', '2027-01-15']], noStay: [['2027-01-03', '2027-03-31']], text: '冬も営業（2027年1月3日〜1月中旬は全館休業、3月末まで宿泊は休業）', url: 'https://kawashimaryokan.co.jp/notice/2026/3586' }, // 川島旅館
   'onsen-086': { open: ['04-15', '11-07'], approx: true, text: '4月中旬〜11月上旬', url: 'https://kuroyu.com/access_to_kuroyu/' }, // 黒湯温泉
   'onsen-087': { year: true, text: '冬も営業（2025年冬の宿泊記による）', url: 'https://4travel.jp/travelogue/11960034', by: 'フォートラベルの宿泊記' }, // 花仙庵 岩の湯
-  'onsen-088': { year: true }, // 泡の湯旅館
+  'onsen-088': { year: true, winter: '新島々駅からアルピコ交通バス約1時間10分、「泡の湯前」下車（1日2本。冬ダイヤは2027年4月16日まで）。', url: 'https://www.awanoyu-ryokan.com/accs.html' }, // 泡の湯旅館
   'onsen-089': { open: ['04-25', '11-25'], approx: true, text: '4月下旬〜11月下旬' }, // 煙草屋旅館
   'onsen-090': { open: ['04-05', '11-25'], approx: true, text: '4月上旬〜11月下旬' }, // 大黒屋旅館
-  'onsen-091': { year: true, closed: [['2027-01-11', '2027-02-20']], text: '冬も営業（2027年1月中旬〜2月中旬は改修工事で休業）' }, // 紅葉館
+  'onsen-091': { year: true, closed: [['2027-01-11', '2027-02-20']], text: '冬も営業（2027年1月中旬〜2月中旬は改修工事で休業）', winter: '須坂駅からタクシー約40分（宿の送迎なし）。土日祝にバスで行けるのは、手前の山田温泉まで。', winterUrl: 'https://shitimi-kouyoukan.com/?page_id=171', winterBy: '公式サイト' }, // 紅葉館
   'onsen-092': { year: true }, // 山ふところの宿 みやま
   'onsen-093': { year: true, noDayBath: [['2027-01-01', '2027-03-31']], text: '冬も営業（2027年1月1日〜3月31日は日帰り入浴を休止）', winter: '黒石駅から「青荷シャトルバス」（12月1日〜3月31日・予約制）。冬は自家用車で行けません。', url: 'https://aoninet.com/access/' }, // ランプの宿 青荷温泉
   'onsen-094': { year: true, text: '通年営業（月に数回の不定休あり）', url: 'https://www.mapple.net/spot/20010717/', by: 'まっぷる' }, // 棧温泉旅館
   'onsen-095': { year: true, text: '通年営業（火曜定休）', url: 'https://www.mapple.net/spot/20010135/', by: 'まっぷる' }, // 一陽館
-  'onsen-096': { year: true, text: '冬も営業（森の温泉は11月20日〜4月中旬に閉鎖）' }, // 渋・辰野館
+  'onsen-096': { year: true, text: '冬も営業（森の温泉は11月20日〜4月中旬に閉鎖）', winter: '茅野駅からアルピコ交通バス「渋の湯」行き約40分、「辰野館前」下車。土日祝と12月29日〜1月4日だけの運行で、1日2本。', winterUrl: 'https://www.alpico.co.jp/traffic/local/suwa/shibunoyu/', winterBy: 'アルピコ交通' }, // 渋・辰野館
   'onsen-097': { year: true, closed: [['2026-12-31', '2027-01-02']], text: '冬も営業（水曜定休。年末年始と夏季に休みあり）', url: 'https://niigata-kankou.or.jp/spot/11336', by: '新潟県観光協会' }, // 新津温泉
   'onsen-098': { year: true, closed: [['2027-04-05', '2027-04-15']], text: '冬も営業（2027年4月5日〜15日は全館休業）' }, // 第一滝本館
   'onsen-099': { year: true }, // 豊富町ふれあいセンター
   'onsen-100': { year: true }, // ローマの泉
   'onsen-102': { year: true, url: 'https://www.visit-hokkaido.jp/spa/spot/detail_12141.html', by: '北海道観光機構' }, // 丸美ヶ丘温泉ホテル
-  'onsen-103': { year: true }, // 見市温泉旅館(年中無休)
+  'onsen-103': { year: true, winter: '八雲駅から「熊石・八雲間予約バス」約40分、「見市温泉入口」下車（予約制・1日2本・1月1〜3日は運休）。湯治の宿泊者は八雲駅から宿の送迎あり。', winterUrl: 'https://www.town.yakumo.lg.jp/soshiki/seisaku/k-yyoyakubushenkou2.html', winterBy: '八雲町' }, // 見市温泉旅館(年中無休)
   'onsen-104': { suspended: true, text: '設備の不具合などのため休業中（2026年10月27日から）', url: 'https://sakura-navi.net/onsen-shukuhaku/kitsuregawa-springs/soutome/', by: 'さくら市観光ナビ' }, // 喜連川早乙女温泉
   'onsen-106': { year: true, url: 'https://nozawakanko.jp/hotspring/', by: '野沢温泉観光協会' }, // 真湯
   'onsen-107': { year: true, url: 'https://nozawakanko.jp/hotspring/', by: '野沢温泉観光協会' }, // 滝の湯

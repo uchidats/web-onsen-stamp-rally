@@ -18,7 +18,9 @@ test('season data: known facilities, valid dates, and a source for every entry',
     for (const r of [...(s.closed || []), ...(s.noDayBath || []), ...(s.noStay || [])]) assert.ok(r.every(real) && r[0] <= r[1], id);
     assert.match(s.url || byId(id).officialUrl || '', /^https?:\/\//, id);
     assert.equal(!!s.by && !s.url, false, id);
-    assert.deepEqual(Object.keys(s).filter(k => !['year', 'open', 'approx', 'closed', 'noDayBath', 'noStay', 'suspended', 'text', 'winter', 'url', 'by'].includes(k)), [], id);
+    assert.equal(!!s.winterUrl, !!s.winterBy, id); // 2つそろえて書く
+    if (s.winterUrl) assert.ok(s.winter && /^https?:\/\//.test(s.winterUrl), id);
+    assert.deepEqual(Object.keys(s).filter(k => !['year', 'open', 'approx', 'closed', 'noDayBath', 'noStay', 'suspended', 'text', 'winter', 'url', 'by', 'winterUrl', 'winterBy'].includes(k)), [], id);
   }
 });
 test('ticket data: valid dates, sources, and every rail station classified', () => {

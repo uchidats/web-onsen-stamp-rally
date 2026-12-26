@@ -53,6 +53,10 @@ test('E2E: next-trip suggestions follow the date, the ticket and the visit recor
   const rows = id => evaluate(`(()=>{while(!document.getElementById('showMore').classList.contains('hide'))document.getElementById('showMore').click();document.querySelector('[data-detail="${id}"]').click();const o=Object.fromEntries([...document.querySelectorAll('#detailList dt')].map(e=>[e.textContent,[e.nextElementSibling.textContent,e.nextElementSibling.querySelector('a')?.href||'']]));document.getElementById('modalClose').click();return o})()`);
   const winter = await rows('onsen-093');
   assert.match(winter['営業期間'][0], /日帰り入浴を休止/); assert.match(winter['冬の行き方'][0], /青荷シャトルバス.*公式サイト・2026年12月26日確認/); assert.equal(winter['冬の行き方'][1], 'https://aoninet.com/access/');
+  // 冬の行き方の根拠が別のページなら、行ごとに根拠を出す
+  const bus = await rows('onsen-096');
+  assert.match(bus['営業期間'][0], /公式サイト・2026年12月26日確認/); assert.match(bus['冬の行き方'][0], /辰野館前.*アルピコ交通・2026年12月26日確認/);
+  assert.deepEqual([bus['営業期間'][1], bus['冬の行き方'][1]], ['https://www.sib-tatu.com/', 'https://www.alpico.co.jp/traffic/local/suwa/shibunoyu/']);
   const closed = await rows('onsen-003');
   assert.match(closed['営業期間'][0], /2027年4月8日は冬季休館/); assert.equal('冬の行き方' in closed, false);
   assert.equal('営業期間' in await rows('onsen-080'), false);
