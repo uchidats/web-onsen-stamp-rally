@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const ID = 'onsen-029';
+const ID = 'onsen-029', OYU = 'onsen-105'; // 三之亟(2026-10-22〜)、野沢温泉 大湯(2026-12-26〜)
 test('Temporarily hidden facility: master and fixed ID kept, excluded from list/map/search/progress/stay search, visit and note preserved', async t => {
   const edge = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
   if (!fs.existsSync(edge)) { t.skip('Edge not installed'); return; }
@@ -8,7 +8,8 @@ test('Temporarily hidden facility: master and fixed ID kept, excluded from list/
   const ctx = {}; require('node:vm').runInNewContext(fs.readFileSync('data.js', 'utf8'), Object.assign(ctx, { window: ctx }));
   assert.equal(ctx.ONSEN_DATA.length, 115);
   assert.ok(ctx.ONSEN_DATA.some(x => x.id === ID && x.facility === '湯守の宿三之亟'));
-  assert.deepEqual(Object.keys(ctx.ONSEN_ARCHIVED), [ID]);
+  assert.deepEqual(Object.keys(ctx.ONSEN_ARCHIVED), [ID, OYU]);
+  assert.ok(ctx.ONSEN_DATA.some(x => x.id === OYU && x.onsen === '野沢温泉' && x.facility === '大湯'));
   assert.ok(!/閉館|廃業|営業終了|休業/.test(JSON.stringify(ctx.ONSEN_ARCHIVED)), 'no closure claim');
   const browser = await require('./helpers/browser.cjs').startBrowser(edge, pathToFileURL(path.resolve('index.html')).href);
   t.after(() => browser.close());
@@ -25,12 +26,16 @@ test('Temporarily hidden facility: master and fixed ID kept, excluded from list/
     await evaluate("while(!document.getElementById('showMore').classList.contains('hide'))document.getElementById('showMore').click()");
     const r = await evaluate(`JSON.stringify({data:ONSEN_DATA.length,master:ONSEN_MASTER.length,inMaster:ONSEN_MASTER.some(x=>x.id==='${ID}'),inData:ONSEN_DATA.some(x=>x.id==='${ID}'),card:!!document.querySelector('[data-facility-id="${ID}"]'),text:document.getElementById('cards').textContent.includes('三之亟'),
       markers:document.querySelectorAll('.japan-map-marker').length,markerId:!!document.querySelector('.japan-map-marker[data-onsen-id="${ID}"]'),total:document.getElementById('totalText').textContent,count:document.getElementById('resultCount').textContent,bed:!!document.querySelector('[data-stay="${ID}"]'),verified:OnsenStaySearch.googleVerified('${ID}')})`).then(JSON.parse);
-    assert.deepEqual(r, { data: 114, master: 115, inMaster: true, inData: false, card: false, text: false, markers: 113, markerId: false, total: '0 / 114 施設', count: '114 施設 · 96 温泉地', bed: false, verified: false }, width + 'px');
+    assert.deepEqual(r, { data: 113, master: 115, inMaster: true, inData: false, card: false, text: false, markers: 112, markerId: false, total: '0 / 113 施設', count: '113 施設 · 96 温泉地', bed: false, verified: false }, width + 'px');
     // 検索でも出ない
     await evaluate("search.value='三之亟';search.dispatchEvent(new Event('input'))");
     assert.equal(await evaluate("document.querySelectorAll('#cards .facility-entry').length"), 0);
     await evaluate("search.value='赤倉温泉';search.dispatchEvent(new Event('input'))");
     assert.equal(await evaluate("document.querySelectorAll('#cards .facility-entry').length"), 0);
+    // 野沢温泉は大湯だけが外れ、ほかの3施設は残る
+    await evaluate("search.value='野沢温泉';search.dispatchEvent(new Event('input'))");
+    assert.deepEqual(await evaluate("[...document.querySelectorAll('#cards .facility-entry')].map(e=>e.dataset.facilityId).sort()"), ['onsen-056', 'onsen-106', 'onsen-107']);
+    assert.equal(await evaluate(`ONSEN_MASTER.some(x=>x.id==='${OYU}')&&!ONSEN_DATA.some(x=>x.id==='${OYU}')&&!document.querySelector('.japan-map-marker[data-onsen-id="${OYU}"]')`), true);
     await evaluate("clearFilter.click()");
   }
   // 訪問履歴・メモは保存形式ごと残り、バックアップにも含まれる(復元可能)
