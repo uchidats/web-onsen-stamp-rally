@@ -256,8 +256,8 @@ test('E2E: Edge browser map interaction, synchronization, and accessibility', as
       assert.equal(await evaluate(`document.getElementById('japanMap').hidden`),false);
       assert.equal(await evaluate(`document.getElementById('prefSelect').value`),'');
     }
-    await evaluate(`localStorage.clear();location.reload()`);
-    await new Promise(r=>setTimeout(r,300));
+    await evaluate(`localStorage.clear();window.__beforeReload=true;location.reload()`);
+    for(let i=0;i<200;i++){if(await evaluate('!window.__beforeReload&&!!window.OnsenHeroCopy&&!!window.OnsenHost').catch(()=>false))break;await new Promise(r=>setTimeout(r,50));}
 
     // Hero copy: force each random bucket on a real reload, then test normal reloads.
     fs.mkdirSync('scratch/hero-screenshots', { recursive: true });
