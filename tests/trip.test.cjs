@@ -26,7 +26,7 @@ test('season data: known facilities, valid dates, and a source for every entry',
 test('ticket data: valid dates, sources, and every rail station classified', () => {
   assert.ok(real(T.checkedAt) && T.holidays.every(real) && T.holidays.every(d => d <= T.holidaysThrough));
   assert.deepEqual(plain(T.holidays), plain(T.holidays).sort());
-  const stations = new Set(visible.filter(x => x.prefecture !== '北海道').map(x => access.station(x)).filter(Boolean));
+  const reach = x => [access.station(x), (access.hub(x) || {}).station].filter(Boolean), byRail = visible.filter(x => x.prefecture !== '北海道' && reach(x).length), stations = new Set(byRail.flatMap(reach));
   for (const t of T.tickets) {
     assert.ok((t.worth || []).every(p => visible.some(x => x.prefecture === p)), t.id);
     assert.ok([...t.use, ...t.sale, ...(t.blackout || []).flat()].every(real) && t.use[0] <= t.use[1] && t.sale[0] <= t.sale[1] && t.sale[1] <= t.use[1], t.id);
@@ -35,7 +35,7 @@ test('ticket data: valid dates, sources, and every rail station classified', () 
   }
   // 施設を追加したとき、きっぷの対象駅への書き忘れに気づけるようにする
   const covered = new Set(T.tickets.flatMap(t => [...Object.keys(t.stations), ...Object.keys(t.far || {})]));
-  assert.deepEqual([...stations].filter(s => !covered.has(s)), []);
+  assert.deepEqual(byRail.filter(x => !reach(x).some(s => covered.has(s))).map(x => x.id), []);
 });
 test('off-day runs: weekends, holidays, long weekends, Japan time', () => {
   assert.equal(trip.todayJst(new Date('2026-12-26T14:59:00Z')), '2026-12-26');
@@ -72,6 +72,14 @@ test('coverage: far stations need three days, private railways are noted, uncove
   assert.match(trip.coverage(e, '須坂駅', 2), /別料金/);
   assert.equal(trip.coverage(e, '新高岡駅', 2), null);
   assert.equal(trip.coverage(e, '', 2), null);
+});
+test('coverage: a facility counts when either its nearest station or its bus/shuttle station is covered', () => {
+  const run = ['2027-01-23', '2027-01-24'], plans = trip.ticketPlans(run, '2026-12-27'), list = trip.recommend({ data: visible, isVisited: () => false, run, plans, ticketId: 'otona-east-2027-01' }).items;
+  const item = id => list.find(i => i.x.id === id);
+  // 最寄りの上桧木内駅は別料金だが、バスの起点の田沢湖駅まで行ける
+  assert.deepEqual([item('onsen-013').station, item('onsen-013').hub.station, item('onsen-013').covered[0].extra], ['上桧木内駅', '田沢湖駅', '']);
+  assert.deepEqual([item('onsen-060').station, item('onsen-060').hub, item('onsen-060').covered[0].extra], ['まつだい駅', null, '']);
+  assert.match(item('onsen-058').covered[0].extra, /上田電鉄/);
 });
 test('season status: closed, seasonal, approximate edges, partial closures, unknown', () => {
   const st = (id, ...days) => plain(trip.seasonStatus(id, days));

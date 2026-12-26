@@ -111,9 +111,9 @@ test('E2E: 代表的な湯 in the detail view (Akita and Iwate facilities, deskt
         assert.equal(s.overflowX, false, `overflow ${id}@${width} ${JSON.stringify(s)}`);
         assert.equal(s.inside, true, `inside ${id}@${width}`);
         assert.ok(!s.labels.some(l => ['分類', '主泉質', '駅からの距離', '獲得標高'].includes(l)), JSON.stringify(s.labels));
-        // 営業期間・冬の行き方は、seasons.js で確認できた施設だけに出る
-        const season = await evaluate(`(e=>[!!e,!!(e&&e.winter)])(window.ONSEN_SEASONS['${id}'])`);
-        assert.deepEqual(s.labels, ['日帰り入浴', ...(season[0] ? ['営業期間'] : []), ...(season[1] ? ['冬の行き方'] : []), '最寄り駅', 'アクセス'], id);
+        // 営業期間・冬の行き方は、seasons.js で確認できた施設だけに出る。バス・送迎の起点は、最寄り駅と違う施設だけ
+        const season = await evaluate(`(e=>[!!e,!!(e&&e.winter),!!(window.ONSEN_ACCESS['${id}']||{}).hub])(window.ONSEN_SEASONS['${id}'])`);
+        assert.deepEqual(s.labels, ['日帰り入浴', ...(season[0] ? ['営業期間'] : []), ...(season[1] ? ['冬の行き方'] : []), '最寄り駅', ...(season[2] ? ['バス・送迎の起点'] : []), 'アクセス'], id);
         assert.deepEqual(s.meta, ['初回訪問日', '—', '訪問メモ', '—']);
         assert.ok(s.metaInVisit);
         // 「代表的な湯」の見出しは太字(700)で、Webフォントを使わず端末の1フォントに統一(浴場名との太さ混在を防ぐ)。訪問記録の見出しは従来どおり

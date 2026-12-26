@@ -43,6 +43,12 @@ window.OnsenTrip = (() => {
     return null;
   }
 
+  // 最寄り駅かバス・送迎の起点のどちらかへ行ければよい。別料金なしで行ける駅があれば、補足は出さない
+  function coverageAny(ticket, stations, dayCount) {
+    const extras = stations.map(s => coverage(ticket, s, dayCount)).filter(v => v !== null);
+    return extras.length ? extras.includes('') ? '' : extras[0] : null;
+  }
+
   const openRanges = s => Array.isArray(s.open[0]) ? s.open : [s.open];
   const dayOfYear = md => Math.round((ms('2027-' + md) - ms('2027-01-01')) / DAY);
   // state: 'closed'(どの日も休み) / 'season'(決まった期間だけの営業で、その日は営業) / 'year'(冬も営業) / 'unknown'(未確認)
@@ -66,10 +72,11 @@ window.OnsenTrip = (() => {
     const left = data.filter(x => !isVisited(x)), items = [], closed = [], plan = plans.find(p => p.ticket.id === ticketId);
     for (const x of left) {
       if (x.prefecture === '北海道') continue;
-      const station = window.OnsenAccess.station(x), covered = plans.map(p => ({ plan: p, extra: coverage(p.ticket, station, p.days.length) })).filter(c => c.extra !== null);
+      const station = window.OnsenAccess.station(x), hub = window.OnsenAccess.hub(x), stations = hub ? [station, hub.station] : [station];
+      const covered = plans.map(p => ({ plan: p, extra: coverageAny(p.ticket, stations, p.days.length) })).filter(c => c.extra !== null);
       if (plan && !covered.some(c => c.plan === plan)) continue;
       const status = seasonStatus(x.id, plan ? plan.days : run);
-      (status.state === 'closed' ? closed : items).push({ x, station, status, covered });
+      (status.state === 'closed' ? closed : items).push({ x, station, hub, status, covered });
     }
     const group = { season: 0, year: 1, unknown: 2 }, climb = x => (window.OnsenAccess.route(x) || { climbM: Infinity }).climbM;
     const value = i => !i.covered.length ? 2 : i.covered.some(c => !c.plan.ticket.worth || c.plan.ticket.worth.includes(i.x.prefecture)) ? 0 : 1;
@@ -100,13 +107,13 @@ window.OnsenTrip = (() => {
         + '<div class="trip-ticket-actions"><button type="button" class="stamp" data-ticket="' + esc(t.id) + '" aria-pressed="' + on + '" aria-label="' + esc(t.name) + 'で行ける湯に絞る">' + (on ? '絞り込みを解除' : 'このきっぷで行ける湯') + '</button>' + link(t.url, t.by) + '</div></article>';
     }
     function itemRow(i, days) {
-      const { x, station, status } = i, route = window.OnsenAccess.routeText(x), flags = [];
+      const { x, station, hub, status } = i, route = window.OnsenAccess.routeText(x), flags = [];
       if (status.edge) flags.push('営業の始まり・終わりの時期です。営業日を要確認');
       if (status.partial) flags.push('休みの一部は休業です');
       if (/^(宿泊のみ|日帰り入浴不可)/.test(x.bathing || '')) flags.push('入浴は宿泊者のみ'); else if (status.noDayBath) flags.push('この日は日帰り入浴を休止中');
       if (status.noStay) flags.push('この日は宿泊を休止中');
       return '<li class="trip-item"><div class="trip-item-head"><button type="button" class="trip-name" data-trip-detail="' + esc(x.id) + '">' + esc(x.facility) + '</button><span class="trip-onsen">' + esc(x.onsen) + '・' + esc(x.prefecture) + '</span></div>'
-        + '<p class="trip-route">' + esc(station || '最寄り駅は未登録') + (route ? '（' + esc(route) + '）' : '') + '</p>'
+        + '<p class="trip-route">' + esc(station || '最寄り駅は未登録') + (route ? '（' + esc(route) + '）' : '') + (hub ? '<br>バス・送迎の起点：' + esc(hub.station) + '（' + esc(hub.text) + '）' : '') + '</p>'
         + '<p class="trip-season' + (status.state === 'unknown' ? ' is-unknown' : '') + '">営業期間：' + (status.state === 'unknown' ? '未確認' : esc(seasonText(x.id))) + '</p>'
         + (isWinter(days) && winterText(x.id) ? '<p class="trip-winter">冬の行き方：' + esc(winterText(x.id)) + '</p>' : '')
         + (flags.length ? '<p class="trip-flag">' + flags.map(esc).join('。') + '。</p>' : '')

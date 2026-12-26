@@ -227,11 +227,11 @@ function initStay(){
 function saveStay(){const s=stayStorage();if(!stayApi||!s)return;if(!$('stayCheckIn').value){try{s.removeItem(stayApi.KEY)}catch{}updateStayLinks();return}const r=stayApi.save(s,{checkIn:$('stayCheckIn').value,nights:+$('stayNights').value,adults:+$('stayAdults').value});if(!r.ok){stayNotice(r.error);return}updateStayLinks()}
 $('stayForm').onsubmit=e=>{e.preventDefault();saveStay()};['stayCheckIn','stayNights','stayAdults'].forEach(id=>$(id).addEventListener('change',saveStay));
 initStay();
-// 詳細画面の「最寄り駅」(道のり・獲得標高の目安つき)と「アクセス」(外部リンク)。片道GO!は access.js が対象とする施設だけに出す。
+// 詳細画面の「最寄り駅」(道のり・獲得標高の目安つき)、「バス・送迎の起点」(最寄り駅と違う施設だけ)、「アクセス」(外部リンク)。片道GO!は access.js が対象とする施設だけに出す。
 const newTab=(url,cls,text,label)=>'<a class="'+cls+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(label)+'（新しいタブで開く）">'+esc(text)+'</a>';
 function accessRows(x){
-  const station=(accessApi?accessApi.station(x):x.station)||'未登録',route=accessApi?accessApi.routeText(x):'';
-  let html='<dt>最寄り駅</dt><dd>'+esc(station)+(route?'<span class="access-route">（'+esc(route)+'）</span><small class="access-note">距離と獲得標高は目安です。冬季閉鎖や通行止めは含みません。</small>':'')+'</dd>';
+  const station=(accessApi?accessApi.station(x):x.station)||'未登録',route=accessApi?accessApi.routeText(x):'',hub=accessApi?accessApi.hub(x):null,around=t=>'<span class="access-route">（'+esc(t)+'）</span>';
+  let html='<dt>最寄り駅</dt><dd>'+esc(station)+(route?around(route)+'<small class="access-note">距離と獲得標高（上りの合計）は目安です。冬季閉鎖や通行止めは含みません。</small>':'')+'</dd>'+(hub?'<dt>バス・送迎<span class="access-route">の起点</span></dt><dd>'+esc(hub.station)+around(hub.text)+'</dd>':'');
   if(!accessApi)return html;
   const oneWay=accessApi.oneWayUrl(x);
   html+='<dt>アクセス</dt><dd><ul class="access-links"><li>'+newTab(accessApi.transitUrl(x),'access-link','電車・バスの経路を調べる','Google マップで'+x.facility+'までの電車・バスの経路を調べる')+'<small class="access-note">Google マップ</small></li>';
